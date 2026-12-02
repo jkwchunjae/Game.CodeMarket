@@ -4,32 +4,30 @@
 
 #load "../basecode"
 
-record EntityProductPair(Entity Entity, Product Product);
+record ProductData(Entity Entity, Product Product, int ShelfSize, int ShelfCapacity);
 
 interface IStaticData
 {
     /// <summary> 지금 내가 판매할 수 있는 상품 목록을 구한다. </summary>
     Product[] AvailableProducts();
     /// <summary> 진열대와 상품의 짝을 구한다. </summary>
-    EntityProductPair[] GetEntityProductPair();
+    ProductData[] GetEntityProductPair();
     /// <summary> 상품을 넣을 수 있는 진열대인가?</summary>
     bool IsProduct(Entity entity);
-    /// <summary> 진열대에 진열할 수 있는 상품을 구한다.</summary>
-    Product GetProductFromEntity(Entity entity);
     /// <summary> 상품을 진열할 수 있는 진열대를 구한다.</summary>
-    Entity GetEntityFromProduct(Product product);
+    ProductData GetProductData(Entity entity);
 }
 class StaticData : IStaticData
 {
-    private readonly Dictionary<Entity, Product> _entityProductPairDic;
-    private readonly Dictionary<Product, Entity> _productEntityPairDic;
+    private readonly Dictionary<Entity, ProductData> _entityProductPairDic;
+    private readonly Dictionary<Product, ProductData> _productEntityPairDic;
 
     public StaticData()
     {
         _entityProductPairDic = GetEntityProductPair()
-            .ToDictionary(x => x.Entity, x => x.Product);
+            .ToDictionary(x => x.Entity);
         _productEntityPairDic = GetEntityProductPair()
-            .ToDictionary(x => x.Product, x => x.Entity);
+            .ToDictionary(x => x.Product);
     }
     public Product[] AvailableProducts()
     {
@@ -38,37 +36,37 @@ class StaticData : IStaticData
             .ToArray();
     }
 
-    public EntityProductPair[] GetEntityProductPair()
+    public ProductData[] GetEntityProductPair()
     {
         return [
-            new EntityProductPair(Entity.TomatoTable, Product.Tomato),
-            new EntityProductPair(Entity.PumpkinTable, Product.Pumpkin),
-            new EntityProductPair(Entity.BreadShelf, Product.Bread),
-            new EntityProductPair(Entity.Fridge, Product.Soda),
-            new EntityProductPair(Entity.MilkStand, Product.Milk),
-            new EntityProductPair(Entity.BeerFridge, Product.Beer),
-            new EntityProductPair(Entity.FertilizerTable, Product.Fertilizer),
-            new EntityProductPair(Entity.CigaretteStand, Product.Cigarettes),
-            new EntityProductPair(Entity.EasterTable, Product.Eastercake),
-            new EntityProductPair(Entity.WineStand, Product.Wine),
-            new EntityProductPair(Entity.TruffleFridge, Product.Truffle),
-            new EntityProductPair(Entity.WatermelonTable, Product.Watermelon),
-            new EntityProductPair(Entity.TangerineTable, Product.Tangerine),
-            new EntityProductPair(Entity.JamTable, Product.Jam),
-            new EntityProductPair(Entity.StrawberryStand, Product.Strawberry),
-            new EntityProductPair(Entity.FireworksStand, Product.Fireworks),
-            new EntityProductPair(Entity.MaskStand, Product.Mask),
-            new EntityProductPair(Entity.TulipCounter, Product.Tulips),
-            new EntityProductPair(Entity.MeatFridge, Product.Steak),
-            new EntityProductPair(Entity.WhiskyCabinet, Product.Whisky),
-            new EntityProductPair(Entity.LobsterFridge, Product.Lobster),
-            new EntityProductPair(Entity.VendingMachine, Product.Chocolate),
-            new EntityProductPair(Entity.PopcornMachine, Product.Popcorn),
-            new EntityProductPair(Entity.TreeStand, Product.Tree),
-            new EntityProductPair(Entity.CognacCabinet, Product.Cognac),
-            new EntityProductPair(Entity.IceCreamCounter, Product.Icecream),
-            new EntityProductPair(Entity.HoneyStall, Product.Honey),
-            new EntityProductPair(Entity.CaviarFridge, Product.Caviar),
+            new ProductData(Entity.TomatoTable, Product.Tomato, 1, 9),
+            new ProductData(Entity.PumpkinTable, Product.Pumpkin, 1, 9),
+            new ProductData(Entity.BreadShelf, Product.Bread, 2, 8),
+            new ProductData(Entity.Fridge, Product.Soda, 1, 25),
+            new ProductData(Entity.MilkStand, Product.Milk, 1, 12),
+            new ProductData(Entity.BeerFridge, Product.Beer, 1, 12),
+            new ProductData(Entity.FertilizerTable, Product.Fertilizer, 1, 4),
+            new ProductData(Entity.CigaretteStand, Product.Cigarettes, 1, 9),
+            new ProductData(Entity.EasterTable, Product.Eastercake, 1, 8),
+            new ProductData(Entity.WineStand, Product.Wine, 2, 24),
+            new ProductData(Entity.TruffleFridge, Product.Truffle, 2, 3),
+            new ProductData(Entity.WatermelonTable, Product.Watermelon, 1, 9),
+            new ProductData(Entity.TangerineTable, Product.Tangerine, 1, 14),
+            new ProductData(Entity.JamTable, Product.Jam, 1, 9),
+            new ProductData(Entity.StrawberryStand, Product.Strawberry, 1, 8),
+            new ProductData(Entity.FireworksStand, Product.Fireworks, 1, 8),
+            new ProductData(Entity.MaskStand, Product.Mask, 1, 8),
+            new ProductData(Entity.TulipCounter, Product.Tulips, 2, 8),
+            new ProductData(Entity.MeatFridge, Product.Steak, 2, 3),
+            new ProductData(Entity.WhiskyCabinet, Product.Whisky, 1, 9),
+            new ProductData(Entity.LobsterFridge, Product.Lobster, 2, 3),
+            new ProductData(Entity.VendingMachine, Product.Chocolate, 1, 20),
+            new ProductData(Entity.PopcornMachine, Product.Popcorn, 1, 6),
+            new ProductData(Entity.TreeStand, Product.Tree, 2, 2),
+            new ProductData(Entity.CognacCabinet, Product.Cognac, 1, 9),
+            new ProductData(Entity.IceCreamCounter, Product.Icecream, 2, 5),
+            new ProductData(Entity.HoneyStall, Product.Honey, 1, 6),
+            new ProductData(Entity.CaviarFridge, Product.Caviar, 2, 3),
             //new EntityProductPair(Entity.CoffeeMachine, Product.Coffee),
         ];
     }
@@ -76,12 +74,8 @@ class StaticData : IStaticData
     {
         return _entityProductPairDic.ContainsKey(entity);
     }
-    public Product GetProductFromEntity(Entity entity)
+    public ProductData GetProductData(Entity entity)
     {
         return _entityProductPairDic[entity];
-    }
-    public Entity GetEntityFromProduct(Product product)
-    {
-        return _productEntityPairDic[product];
     }
 }
