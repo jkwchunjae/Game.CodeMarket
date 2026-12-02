@@ -52,6 +52,10 @@ class DeliveryRobot : RobotBase
         while (true)
         {
             // 배송 요청
+            if (store.IsTruckHere())
+            {
+                store.SendTruckAway();
+            }
             if (CallDelivery())
             {
                 // 차고 앞으로 이동
@@ -306,6 +310,11 @@ class DeliveryRobot : RobotBase
             }
 
             // 중간중간 배송 요청을 한다. (실패해도 그만이고, 요청하면 좋은거고)
+
+            if (store.IsTruckHere())
+            {
+                store.SendTruckAway();
+            }
             CallDelivery();
         }
     }
