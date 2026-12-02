@@ -17,23 +17,33 @@ record MyCell(int X, int Y)
         return $"({X}, {Y})";
     }
 }
-/// <summary>Cell에서 Direction방향을 보면 Product를 잡을 수 있다</summary>
-record CellProductPair(MyCell ShelfPosition, MyCell Cell, Product Product, Direction Direction)
+/// <summary>Position에서 Direction을 바라보면 Product를 집을 수 있다. (또는 놓을 수 있다)</summary>
+record PickupData(Product Product, MyCell Position, Direction Direction);
+record ShelfData(ProductData ProductData, MyCell[] Positions, PickupData[] Pickup)
 {
-    public int X => Cell.X;
-    public int Y => Cell.Y;
-    public int Stock => store.GetStock(ShelfPosition.X, ShelfPosition.Y);
-
-    public bool ShelfIsEmpty()
+    public Product Product => ProductData.Product;
+    public int Size => ProductData.ShelfSize;
+    public int Capacity => ProductData.ShelfCapacity;
+    public int Stock => store.GetStock(Positions[0].X, Positions[0].Y);
+    public int EmptyCount => ProductData.ShelfCapacity - Stock;
+    public bool IsEmpty => Stock == 0;
+    public bool IsFull => Stock >= ProductData.ShelfCapacity;
+    
+    /// <summary>선반이 이 좌표이거나 이 좌표에서 이 선반에 접근할 수 있거나.</summary>
+    public bool IsRelated(int x, int y)
     {
-        return Stock == 0;
+        if (Positions.Any(p => p.X == x && p.Y == y))
+            return true;
+        if (Pickup.Any(p => p.Position.X == x && p.Position.Y == y))
+            return true;
+        return false;
     }
 }
 
 /// <summary>상점이 모여있는 단위. 보통 로봇 하나가 담당한다.</summary>
 class ShelfGroup
 {
-    private readonly CellProductPair[] _pairs;
+    private readonly ShelfData[] _shelfs;
 
     /// <summary>상단 입구 (좌측 상단)</summary>
     public MyCell TopEnter { get; private set; }
@@ -42,70 +52,81 @@ class ShelfGroup
     /// <summary>이 선반 그룹에 있는 상품들 (이 그룹 담당 배송 로봇은 이 상품만 트럭에서 꺼내고, 서빙 로봇은 이 상품만 고객에게 제공한다.)</summary>
     public Product[] TargetProducts { get; private set; }
 
-    public ShelfGroup(CellProductPair[] pairs)
+    public ShelfGroup(ShelfData[] shelfs)
     {
-        _pairs = pairs;
+        _shelfs = shelfs;
+        
+        MyCell[] pickupCells = shelfs.SelectMany(s => s.Pickup.Select(p => p.Position)).ToArray();
 
         // top enter
-        var leftX = pairs.Min(p => p.Cell.X);
-        var topY = pairs.Max(p => p.Cell.Y);
+        var leftX = pickupCells.Min(p => p.X);
+        var topY = pickupCells.Max(p => p.Y);
         TopEnter = new MyCell(leftX, topY);
         // bottom enter
-        var rightX = pairs.Max(p => p.Cell.X);
-        var bottomY = pairs.Min(p => p.Cell.Y);
+        var rightX = pickupCells.Max(p => p.X);
+        var bottomY = pickupCells.Min(p => p.Y);
         BottomEnter = new MyCell(rightX, bottomY);
 
-        TargetProducts = pairs.Select(x => x.Product).Distinct().OfType<Product>().ToArray();
+        TargetProducts = shelfs.Select(x => x.ProductData.Product)
+            .Distinct().OfType<Product>()
+            .ToArray();
     }
 
     /// <summary>products중 하나라도 이 그룹에 포함되어 있는지 체크</summary>
     public bool ContainsProducts(Product[] products)
     {
-        return _pairs.Any(x => products.Contains(x.Product));
+        return TargetProducts.Any(product => products.Contains(product));
     }
 
-    public CellProductPair? FindPair(int x, int y)
+    public ShelfData? FindShelf(int x, int y)
     {
-        return _pairs.FirstOrDefault(pair => pair.Cell.X == x && pair.Cell.Y == y);
+        return _shelfs.FirstOrDefault(shelf => shelf.IsRelated(x, y));
     }
 
-    public CellProductPair[] TraverseForDelivery()
+    #region Traverse: 배달/서빙 로봇이 이동할 경로 계산
+    
+    public ShelfData[] TraverseForDelivery()
     {
-        var list = new List<CellProductPair>();
+        var list = new List<ShelfData>();
         for (var y = TopEnter.Y; y >= BottomEnter.Y; y--)
         {
             var x = TopEnter.X;
-            CellProductPair? pair = FindPair(x, y);
-            if (pair != null)
+            var shelf = FindShelf(x, y);
+            if (shelf != null)
             {
-                list.Add(pair);
+                list.Add(shelf);
+                if (shelf.Size == 2)
+                    y--;
             }
         }
         for (var y = BottomEnter.Y; y <= TopEnter.Y; y++)
         {
             var x = BottomEnter.X;
-            CellProductPair? pair = FindPair(x, y);
-            if (pair != null)
+            var shelf = FindShelf(x, y);
+            if (shelf != null)
             {
-                list.Add(pair);
+                list.Add(shelf);
+                if (shelf.Size == 2)
+                    y++;
             }
         }
         return list.ToArray();
     }
 
     /// <summary>서빙 로봇을 위한 경로 반환. 필요한 물품을 받은 뒤 선반 재고를 고려해서 경로를 반환한다.</summary>
-    public CellProductPair[] TraverseForServing(Dictionary<Product, int> order)
+    public ShelfData[] TraverseForServing(Dictionary<Product, int> order)
     {
         order = order.ToDictionary(o => o.Key, o => o.Value); // copy
         var turnY = 0;
         
+        #region calc turnY: 어디까지 돌고올지 계산한다.
         // 선반 하단 부터 재고 파악한다.
         var leftX = TopEnter.X;
         var rightX = BottomEnter.X;
         for (var y = BottomEnter.Y; y <= TopEnter.Y; y++)
         {
             // left right가 같은 상품일 수도 있다.
-            var leftShelf = TryGetShelfPair(leftX, y);
+            var leftShelf = FindShelf(leftX, y);
             if (leftShelf != null)
             {
                 if (order.TryGetValue(leftShelf.Product, out var leftOrderCount))
@@ -119,7 +140,7 @@ class ShelfGroup
                     }
                 }
             }
-            var rightShelf = TryGetShelfPair(rightX, y);
+            var rightShelf = FindShelf(rightX, y);
             if (rightShelf != null)
             {
                 if (order.TryGetValue(rightShelf.Product, out var rightOrderCount))
@@ -134,39 +155,41 @@ class ShelfGroup
                 }
             }
         }
+        #endregion
+
         if (turnY == 0)
         {
             // 이 선반 목록에선 집을게 없다.
             return [];
         }
         
-        var list = new List<CellProductPair>();
+        var list = new List<ShelfData>();
         for (var y = BottomEnter.Y; y <= turnY; y++)
         {
             var x = BottomEnter.X;
-            CellProductPair? pair = FindPair(x, y);
-            if (pair != null)
+            var shelf = FindShelf(x, y);
+            if (shelf != null)
             {
-                list.Add(pair);
+                list.Add(shelf);
+                if (shelf.Size == 2)
+                    y++;
             }
         }
         for (var y = turnY; y >= BottomEnter.Y; y--)
         {
             var x = TopEnter.X;
-            CellProductPair? pair = FindPair(x, y);
-            if (pair != null)
+            var shelf = FindShelf(x, y);
+            if (shelf != null)
             {
-                list.Add(pair);
+                list.Add(shelf);
+                if (shelf.Size == 2)
+                    y--;
             }
         }
         
         return list.ToArray();
     }
-    
-    CellProductPair TryGetShelfPair(int x, int y)
-    {
-        return _pairs.FirstOrDefault(pair => pair.X == x && pair.Y == y);
-    }
+    #endregion
 }
 
 interface IStoreMap
@@ -186,8 +209,8 @@ interface IStoreMap
 class StoreMap : IStoreMap
 {
     private readonly IStaticData _static;
-    private readonly List<CellProductPair> _cellProductList;
-    private readonly ShelfGroup[] _shelfs;
+    private readonly List<ShelfData> _shelfs;
+    private readonly ShelfGroup[] _shelfGroups;
 
     public MyCell GarageCell => new MyCell(store.GetGarageX(), store.GetGarageY());
     public MyCell[] Registers => store.FindAll(Entity.Register)
@@ -197,14 +220,14 @@ class StoreMap : IStoreMap
     public StoreMap(IStaticData staticData)
     {
         _static = staticData;
-        _cellProductList = CreateCellData(_static);
-        _shelfs = SplitShelfGroup();
+        _shelfs = CreateShelfData(_static);
+        _shelfGroups = SplitShelfGroup(_shelfs);
     }
 
     #region Create Cell Product Pair
-    private List<CellProductPair> CreateCellData(IStaticData staticData)
+    private List<ShelfData> CreateShelfData(IStaticData staticData)
     {
-        List<CellProductPair> cellProductList = new();
+        List<ShelfData> shelfList = new();
         for (var x = 0; x < store.GetWidth(); x++)
         {
             for (var y = 0; y < store.GetHeight(); y++)
@@ -212,28 +235,45 @@ class StoreMap : IStoreMap
                 var entity = store.GetEntity(x, y);
                 if (entity != null && staticData.IsProduct(entity.Value))
                 {
-                    var product = staticData.GetProductFromEntity(entity.Value);
-                    var pickupData = GetPickupData(x, y, product);
-                    cellProductList.Add(pickupData);
+                    var productData = staticData.GetProductData(entity.Value);
+                    var shelfData = GetShelfData(x, y, productData);
+                    shelfList.Add(shelfData);
+                    
+                    if (productData.ShelfSize == 2)
+                        y++; // 2칸짜리 선반은 건너띈다.
                 }
             }
         }
-        return cellProductList;
+        return shelfList;
     }
 
     /// <summary>(x, y) 진열대에서 물건을 집을 수 있는 셀을 구한다.</summary>
-    private CellProductPair GetPickupData(int x, int y, Product product)
+    private ShelfData GetShelfData(int x, int y, ProductData productData)
     {
+        // 선반은 항상 세로로 놓여져있다.
+        var shelfPositions = productData.ShelfSize == 1 ? new MyCell[] { new(x, y) } : new MyCell[] { new (x, y), new(x, y + 1) };
+        
         // 진열대의 왼쪽이나 오른쪽에서만 집을 수 있다.
-        if (IsPickupCell(x - 1, y, product))
+        if (IsPickupCell(x - 1, y, productData.Product))
         {
-            return new(new MyCell(x, y), new MyCell(x - 1, y), product, Direction.Right);
+            var pickups = productData.ShelfSize == 1
+                ? new PickupData[] { new PickupData(productData.Product, new(x - 1, y), Direction.Right) }
+                : new PickupData[] {
+                    new PickupData(productData.Product, new(x - 1, y), Direction.Right),
+                    new PickupData(productData.Product, new(x - 1, y + 1), Direction.Right),
+                };
+            return new ShelfData(productData, shelfPositions, pickups);
         }
-        if (IsPickupCell(x + 1, y, product))
+        if (IsPickupCell(x + 1, y, productData.Product))
         {
-            return new(new MyCell(x, y), new MyCell(x + 1, y), product, Direction.Left);
+            var pickups = productData.ShelfSize == 1
+                ? new PickupData[] { new PickupData(productData.Product, new(x + 1, y), Direction.Left) }
+                : new PickupData[] {
+                    new PickupData(productData.Product, new(x + 1, y), Direction.Left),
+                    new PickupData(productData.Product, new(x + 1, y + 1), Direction.Left),
+                };
+            return new ShelfData(productData, shelfPositions, pickups);
         }
-        Console.Error.WriteLine($"{x}, {x}, {product}");
         return null;
     }
     /// <summary>(x, y)에서 물건을 집을 수 있는지 확인한다.</summary>
@@ -256,25 +296,25 @@ class StoreMap : IStoreMap
 
     public MyCell[] GetFrontOfShelfCells()
     {
-        return _cellProductList
-            .Select(x => x.Cell)
+        return _shelfs
+            .SelectMany(x => x.Pickup.Select(p => p.Position))
             .ToArray();
     }
 
     #region ShelfGroup
-    private ShelfGroup[] SplitShelfGroup()
+    private ShelfGroup[] SplitShelfGroup(List<ShelfData> shelfs)
     {
-        List<List<CellProductPair>> items = new List<List<CellProductPair>>();
-        foreach (var data in _cellProductList)
+        List<List<ShelfData>> items = new List<List<ShelfData>>();
+        foreach (var shelf in _shelfs)
         {
-            var line = items.FirstOrDefault(line => Math.Abs(line[0].Cell.X - data.Cell.X) <= 1);
-            if (line == default(List<CellProductPair>))
+            var line = items.FirstOrDefault(line => Math.Abs(line[0].Pickup[0].Position.X - shelf.Pickup[0].Position.X) <= 1);
+            if (line == default(List<ShelfData>))
             {
-                items.Add(new List<CellProductPair> { data });
+                items.Add(new List<ShelfData> { shelf });
             }
             else
             {
-                line.Add(data);
+                line.Add(shelf);
             }
         }
         return items
@@ -285,16 +325,16 @@ class StoreMap : IStoreMap
     public ShelfGroup[] GetAllShelfGroup(int startIndex)
     {
         List<ShelfGroup> shelfs = new List<ShelfGroup>();
-        for (var i = 0; i < _shelfs.Count(); i++)
+        for (var i = 0; i < _shelfGroups.Count(); i++)
         {
-            var index = (i + startIndex) % _shelfs.Count();
-            shelfs.Add(_shelfs[index]);
+            var index = (i + startIndex) % _shelfGroups.Count();
+            shelfs.Add(_shelfGroups[index]);
         }
         return shelfs.ToArray();
     }
     public ShelfGroup GetShelfGroup(int index)
     {
-        return _shelfs[index];
+        return _shelfGroups[index];
     }
     #endregion
 }
