@@ -3,6 +3,7 @@
 </Query>
 
 #load "../basecode"
+#load "./ShelfGroup"
 #load "./StoreMap"
 #load "./PathManager"
 #load "./StaticData"
@@ -28,6 +29,8 @@ class ServingRobot : RobotBase
         _myProducts = init.MyShelfGroups
             .SelectMany(index => map.GetShelfGroup(index).TargetProducts)
             .ToHashSet();
+
+        Console.Error.WriteLine($"MyProduct: {string.Join(", ", _myProducts)}");
     }
     /// <summary>MainLoop</summary>
     public void Run()
@@ -51,10 +54,10 @@ class ServingRobot : RobotBase
                 robot.Move(Direction.Down);
 
                 // 3. 가방에 담아서 보낸다.
-                //foreach (var registerCell in _map.Registers)
-                //{
-                //    MoveAndPutInBag(registerCell);
-                //}
+                foreach (var registerCell in _map.Registers)
+                {
+                    MoveAndPutInBag(registerCell);
+                }
             }
         }
     }
@@ -74,6 +77,7 @@ class ServingRobot : RobotBase
         var newOrders = AddMoreProduct(totalOrderProducts);
         return newOrders;
     }
+    /// <summary>고객의 주문을 받는다. 내 손에 있는 건 먼저 지급한다. 지급하고도 남은것을 반환한다.</summary>
     Dictionary<Product, int> MoveAndTakeOrder(MyCell registerCell)
     {
         var orderProducts = new Dictionary<Product, int>();
@@ -105,68 +109,49 @@ class ServingRobot : RobotBase
     /// <summary>주문 받은 것 보다 더 들고 있어보자. 첫 줄 5개씩, 두번째 줄 3개씩</summary>
     Dictionary<Product, int> AddMoreProduct(Dictionary<Product, int> totalOrders)
     {
-        Dictionary<Product, int> moreProducts = new Dictionary<Product, int>();
+        Dictionary<Product, int> newProducts = new Dictionary<Product, int>(totalOrders);
         
         foreach (var shelfGroupIndex in _myShelfGroups)
         {
             if (shelfGroupIndex == 3)
-                continue; // 여기는 명품관.
+                continue; // 3: 명품관. 4: 크리스마스 트리
+
             var shelfGroup = _map.GetShelfGroup(shelfGroupIndex);
             var topShelfProducts = new List<Product>(); // 앞쪽 배치된 상품 기록. 3, 4 번째에서 중복 담기를 막기 위해.
-            for (var i = 0; i < 2; i++)
+
+            foreach (var shelf in shelfGroup.MostBottomShelfs())
             {
-                var y = shelfGroup.BottomEnter.Y + i;
-                var leftX = shelfGroup.BottomEnter.X;
-                var rightX = shelfGroup.TopEnter.X;
-                foreach (var x in new[] { leftX, rightX })
+                if (topShelfProducts.Contains(shelf.Product) == false)
                 {
-                    var pair = shelfGroup.FindPair(x, y);
-                    if (pair != null)
+                    if (shelf.Product.GetSeason() == null)
                     {
-                        if (pair.Product.GetSeason() == null)
-                        {
-                            moreProducts[pair.Product] = (i == 0 ? 5 : 3);
-                        }
-                        else if (pair.Product.IsInSeason())
-                        {
-                            moreProducts[pair.Product] = moreProducts.TryGetValue(pair.Product, out var count) ? count + 3 : 3;
-                        }
+                        newProducts[shelf.Product] = newProducts.TryGetValue(shelf.Product, out var count) ? (count > 5 ? count : 5) : 5;
                     }
+                    else if (shelf.Product.IsInSeason())
+                    {
+                        newProducts[shelf.Product] = newProducts.TryGetValue(shelf.Product, out var count) ? count + 3 : 3;
+                    }
+                    topShelfProducts.Add(shelf.Product);
                 }
             }
-            for (var i = 2; i < 4; i++)
+            foreach (var shelf in shelfGroup.SecondBottomShelfs())
             {
-                var y = shelfGroup.BottomEnter.Y + i;
-                var leftX = shelfGroup.BottomEnter.X;
-                var rightX = shelfGroup.TopEnter.X;
-                foreach (var x in new[] { leftX, rightX })
+                if (topShelfProducts.Contains(shelf.Product) == false)
                 {
-                    var pair = shelfGroup.FindPair(x, y);
-                    if (pair != null && topShelfProducts.Contains(pair.Product) == false)
+                    if (shelf.Product.GetSeason() == null)
                     {
-                        if (pair.Product.GetSeason() == null && pair.Product.IsInSeason())
-                        {
-                            // 시즈널 상품은 3개 더 남는다.
-                            moreProducts[pair.Product] = moreProducts.TryGetValue(pair.Product, out var count) ? count + 3 : 3;
-                        }
+                        newProducts[shelf.Product] = newProducts.TryGetValue(shelf.Product, out var count) ? (count > 3 ? count : 3) : 3;
+                    }
+                    else if (shelf.Product.IsInSeason())
+                    {
+                        newProducts[shelf.Product] = newProducts.TryGetValue(shelf.Product, out var count) ? count + 3 : 3;
+                        topShelfProducts.Add(shelf.Product);
                     }
                 }
             }
         }
-        
-        var newOrders = new Dictionary<Product, int>(totalOrders);
-        foreach (var (product, count) in moreProducts)
-        {
-            if (newOrders.TryGetValue(product, out var orderCount))
-            {
-                newOrders[product] = Math.Max(orderCount, count);
-            }
-            else
-            {
-                newOrders[product] = count;
-            }
-        }
-        return newOrders;
+
+        return newProducts;
     }
     #endregion
     
@@ -176,35 +161,37 @@ class ServingRobot : RobotBase
         var shelfGroup = _map.GetShelfGroup(shelfGroupIndex);
         // 이 그룹에서 꺼낼 물건이 있을 때만 들어간다.
         Product[] orderProducts = totalOrderProducts.Keys.ToArray();
-        if (shelfGroup.ContainsProducts(orderProducts))
+        if (shelfGroup.CanPickWithCount(totalOrderProducts))
         {
             Goto(shelfGroup.BottomEnter, true);
             var traverse = shelfGroup.TraverseForServing(totalOrderProducts);
-            foreach (var pair in traverse)
+            foreach (var shelf in traverse)
             {
-                Goto(pair.Cell);
-                if (RobotIsFull())
+                if (this.IsFull)
                     return;
 
-                if (totalOrderProducts.TryGetValue(pair.Product, out var remainCount))
+                if (!GotoShelf(shelf))
+                    continue;
+
+                if (totalOrderProducts.TryGetValue(shelf.Product, out var remainCount))
                 {
-                    if (HasEnoughProducts(pair.Product, remainCount))
+                    if (HasEnoughProducts(shelf.Product, remainCount))
                         continue;
-                    if (pair.ShelfIsEmpty())
+                    if (shelf.IsEmpty)
                         continue;
 
-                    robot.Turn(pair.Direction);
+                    this.Turn(shelf.PickDirection);
                     while (true)
                     {
-                        if (RobotIsFull())
+                        if (this.IsFull)
                             break;
-                        if (HasEnoughProducts(pair.Product, remainCount))
+                        if (HasEnoughProducts(shelf.Product, remainCount))
                             break;
-                        if (pair.ShelfIsEmpty())
+                        if (shelf.IsEmpty)
                             break;
-                        if (robot.Pick(pair.Product) == false)
+                        if (robot.Pick(shelf.Product) == false)
                         {
-                            Console.Error.WriteLine($"cell: {pair.Cell.ToStr()}, shelf: {pair.ShelfPosition.ToStr()}");
+                            Console.Error.WriteLine($"product: {shelf.Product}, cell: {shelf.Pickup[0].Position.ToStr()}, shelf: {shelf.Positions[0].ToStr()}");
                             break;
                         }
                     }
@@ -213,52 +200,12 @@ class ServingRobot : RobotBase
         }
     }
     
-    bool NeedMoreShelf(Dictionary<Product, int> totalOrderProducts, CellProductPair[] leftShelfs)
-    {
-        var myCarried = robot.GetCarried()
-            .GroupBy(p => p)
-            .ToDictionary(p => p.Key, p => p.Count());
-            
-        #region leftOrders: 더 담아야 할 상품 수 계산
-        var leftOrders = new Dictionary<Product, int>();
-        foreach (var (product, orderCount) in totalOrderProducts)
-        {
-            if (myCarried.TryGetValue(product, out var hasCount))
-            {
-                if (hasCount >= orderCount)
-                {
-                    // 이 상품은 다 담았다.
-                }
-                else
-                {
-                    var needCount = orderCount - hasCount;
-                    leftOrders[product] = needCount;
-                }
-            }
-        }
-        #endregion
-        
-        // 남은 선반 중 더 담아야 할 상품이 하나라도 있으면 true !
-        foreach (var pair in leftShelfs)
-        {
-            if (leftOrders.TryGetValue(pair.Product, out var needCount))
-            {
-                return true;
-            }
-        }
-        return false;
-    }
-    
     /// <summary>로봇이 count만큼 들고 있는가?</summary>
     bool HasEnoughProducts(Product product, int count)
     {
         return robot.GetCarried().Count(x => x == product) >= count;
     }
 
-    bool RobotIsFull()
-    {
-        return robot.GetCarried().Count() >= robot.GetCapacity();
-    }
     #endregion
 
     #region PutInBag: 봉투에 주문한 상품을 담는다.

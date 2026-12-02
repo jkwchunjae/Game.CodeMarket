@@ -3,12 +3,16 @@
 </Query>
 
 #load "./StoreMap"
+#load "./ShelfGroup"
 #load "./Node"
 
 interface IPathManager
 {
     /// <summary>시작점과 도착점을 포함하는 최단 경로. 도달할 수 없으면 빈 배열을 반환한다.</summary>
-    MyCell[] GetPath(MyCell start, MyCell end, MyCell[] excepted);
+    MyCell[] GetPath(MyCell start, MyCell end, StartEnd[] excepted);
+
+    /// <summary>최단 경로가 가장 짧은 후보를 반환한다. 거리가 같으면 먼저 나온 후보를, 도달 가능한 후보가 없으면 null을 반환한다.</summary>
+    MyCell? GetNearest(MyCell start, IEnumerable<MyCell> candidates);
 }
 
 record StartEnd(MyCell Start, MyCell End);
@@ -37,12 +41,32 @@ class PathManager : IPathManager
         }
     }
 
-    public MyCell[] GetPath(MyCell start, MyCell end, MyCell[] excepted)
+    public MyCell? GetNearest(MyCell start, IEnumerable<MyCell> candidates)
     {
-        var cached = GetPathFromCache(start, end);
-        if (cached != null && excepted.Count() == 0)
+        MyCell? nearest = null;
+        var shortestLength = int.MaxValue;
+        foreach (var candidate in candidates)
         {
-            return cached;
+            var length = GetPath(start, candidate, Array.Empty<StartEnd>()).Length;
+            if (length == 0 || length >= shortestLength)
+                continue;
+
+            nearest = candidate;
+            shortestLength = length;
+            if (length == 1)
+                break;
+        }
+
+        return nearest;
+    }
+
+    public MyCell[] GetPath(MyCell start, MyCell end, StartEnd[] excepted)
+    {
+        if (excepted.Count() == 0)
+        {
+            var cached = GetPathFromCache(start, end);
+            if (cached != null)
+                return cached;
         }
         
         var startNode = _graph.GetNode(start.X, start.Y);
@@ -74,17 +98,12 @@ class PathManager : IPathManager
 
             foreach (var next in current.Next)
             {
+                if (excepted.Any(edge => edge.Start.X == current.X && edge.Start.Y == current.Y &&
+                                         edge.End.X == next.X && edge.End.Y == next.Y))
+                    continue;
+
                 if (previous.TryAdd(next, current))
-                {
-                    if (excepted.Any(e => e.X == next.X && e.Y == next.Y))
-                    {
-                        // 이건 넣지 않는다.
-                    }
-                    else
-                    {
-                        queue.Enqueue(next);
-                    }
-                }
+                    queue.Enqueue(next);
             }
         }
 
