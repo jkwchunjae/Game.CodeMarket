@@ -3,20 +3,9 @@
 </Query>
 
 #load "../basecode"
+#load "./Types"
 #load "./StaticData"
 
-record MyCell(int X, int Y)
-{
-    public bool Equal(MyCell cell)
-    {
-        return X == cell.X && Y == cell.Y;
-    }
-
-    public string ToStr()
-    {
-        return $"({X}, {Y})";
-    }
-}
 /// <summary>Position에서 Direction을 바라보면 Product를 집을 수 있다. (또는 놓을 수 있다)</summary>
 record PickupData(Product Product, MyCell Position, Direction Direction);
 record ShelfData(ProductData ProductData, MyCell[] Positions, PickupData[] Pickup)
@@ -57,26 +46,27 @@ class ShelfGroup
     public ShelfData[] Shelfs => _shelfs;
     private readonly ShelfData[] _leftShelfs;
     private readonly ShelfData[] _rightShelfs;
+    private readonly MyCell[] _walkway;
+    private readonly Dictionary<int /* y */, ShelfData[]> _shelfsByY;
 
+    public int Index { get; private set; }
     /// <summary>입구</summary>
     public MyCell Enter { get; private set; }
     /// <summary>출구</summary>
     public MyCell Exit { get; private set; }
+    public MyCell Bottom { get; private set; }
     /// <summary>이 선반 그룹에 있는 상품들 (이 그룹 담당 배송 로봇은 이 상품만 트럭에서 꺼내고, 서빙 로봇은 이 상품만 고객에게 제공한다.)</summary>
     public Product[] TargetProducts { get; private set; }
     
     /// <summary>일방 통행 방향</summary>
-    public Direction Direction { get; private set; }
+    public Direction WalkDirection { get; private set; }
 
     public ShelfGroup(int index, ShelfData[] shelfs)
     {
+        Index = index;
         _shelfs = shelfs;
         
-        Direction = index switch
-        {
-            0 or 2 => Direction.Down,
-            _ => Direction.Up,
-        };
+        WalkDirection = index == 0 || index == 2 ? Direction.Down : Direction.Up;
 
         MyCell[] pickupCells = shelfs.SelectMany(s => s.Pickup.Select(p => p.Position)).ToArray();
 
@@ -85,8 +75,13 @@ class ShelfGroup
         var bottomY = pickupCells.Min(p => p.Y);
         var top = new MyCell(middleX, topY);
         var bottom = new MyCell(middleX, bottomY);
-        Enter = Direction == Direction.Up ? bottom : top;
-        Exit = Direction == Direction.Up ? top : bottom;
+        Enter = WalkDirection == Direction.Up ? bottom : top;
+        Exit = WalkDirection == Direction.Up ? top : bottom;
+        Bottom = bottom;
+        _walkway = CalcWalkway(Enter, Exit);
+        _shelfsByY = _shelfs
+            .GroupBy(shelf => shelf.Pickup[0].Position.Y)
+            .ToDictionary(x => x.Key, x => x.ToArray());
 
         TargetProducts = shelfs.Select(x => x.ProductData.Product)
             .Distinct().OfType<Product>()
@@ -97,17 +92,38 @@ class ShelfGroup
         _rightShelfs = shelfs.Where(shelf => shelf.Positions[0].X != leftShelfX).ToArray();
     }
     
+    private MyCell[] CalcWalkway(MyCell enter, MyCell exit)
+    {
+        var ys = Enumerable.Range(Math.Min(enter.Y, exit.Y), Math.Abs(enter.Y - exit.Y) + 1);
+        
+        if (enter.Y < exit.Y)
+        {
+            return ys
+                .Select(y => new MyCell(enter.X, y))
+                .ToArray();
+        }
+        else
+        {
+            return ys
+                .Reverse()
+                .Select(y => new MyCell(enter.X, y))
+                .ToArray();
+        }
+        
+    }
+    
     #region Get BottomShelfs: 서빙 로봇 접근을 위해 하단 선반을 반환한다.
     // 아래 2개 선반
     public ShelfData[] MostBottomShelfs()
     {
         List<ShelfData> result = new();
         // left
-        var leftX = TopEnter.X;
-        for (var y = BottomEnter.Y; y <= BottomEnter.Y + 1; y++)
+        var leftX = Bottom.X - 1;
+        for (var y = Bottom.Y; y <= Bottom.Y + 1; y++)
         {
-            var shelf = FindShelf(leftX, y);
-            if (shelf != null)
+            if (!_shelfsByY.ContainsKey(y))
+                continue;
+            foreach (var shelf in _shelfsByY[y])
             {
                 result.Add(shelf);
                 if (shelf.Size == 2)
@@ -115,11 +131,12 @@ class ShelfGroup
             }
         }
         // right
-        var rightX = leftX + 1;
-        for (var y = BottomEnter.Y; y <= BottomEnter.Y + 1; y++)
+        var rightX = Bottom.X + 1;
+        for (var y = Bottom.Y; y <= Bottom.Y + 1; y++)
         {
-            var shelf = FindShelf(rightX, y);
-            if (shelf != null)
+            if (!_shelfsByY.ContainsKey(y))
+                continue;
+            foreach (var shelf in _shelfsByY[y])
             {
                 result.Add(shelf);
                 if (shelf.Size == 2)
@@ -134,26 +151,28 @@ class ShelfGroup
     {
         List<ShelfData> result = new();
         // left
-        var leftX = TopEnter.X;
-        for (var y = BottomEnter.Y; y <= BottomEnter.Y + 3; y++)
+        var leftX = Bottom.X - 1;
+        for (var y = Bottom.Y; y <= Bottom.Y + 3; y++)
         {
-            var shelf = FindShelf(leftX, y);
-            if (shelf != null)
+            if (!_shelfsByY.ContainsKey(y))
+                continue;
+            foreach (var shelf in _shelfsByY[y])
             {
-                if (y >= BottomEnter.Y + 2)
+                if (y >= Bottom.Y + 2)
                     result.Add(shelf);
                 if (shelf.Size == 2)
                     y++;
             }
         }
         // right
-        var rightX = leftX + 1;
-        for (var y = BottomEnter.Y; y <= BottomEnter.Y + 3; y++)
+        var rightX = Bottom.X + 1;
+        for (var y = Bottom.Y; y <= Bottom.Y + 3; y++)
         {
-            var shelf = FindShelf(rightX, y);
-            if (shelf != null)
+            if (!_shelfsByY.ContainsKey(y))
+                continue;
+            foreach (var shelf in _shelfsByY[y])
             {
-                if (y >= BottomEnter.Y + 2)
+                if (y >= Bottom.Y + 2)
                     result.Add(shelf);
                 if (shelf.Size == 2)
                     y++;
@@ -188,6 +207,13 @@ class ShelfGroup
     {
         return items.Any(product => Stock(product.Key) > 0);
     }
+    /// <summary>이 그룹에서 빈 상품의 수 전부</summary>
+    public Dictionary<Product, int> EmptyCountAll()
+    {
+        return _shelfs
+            .GroupBy(x => x.Product)
+            .ToDictionary(x => x.Key, x => x.Sum(e => e.EmptyCount));
+    }
     /// <summary>이 상품이 얼마나 비어있나?</summary>.
     public int EmptyCount(Product product)
     {
@@ -197,117 +223,29 @@ class ShelfGroup
     {
         return _shelfs.Where(s => s.Product == product).Sum(s => s.Stock);
     }
-
-    public ShelfData? FindShelf(int x, int y)
+    public ShelfData[] FindShelf(MyCell cell)
     {
-        return _shelfs.FirstOrDefault(shelf => shelf.IsRelated(x, y));
+        if (_shelfsByY.TryGetValue(cell.Y, out var shelfs))
+        {
+            return shelfs;
+        }
+        else
+        {
+            return [];
+        }
     }
 
     #region Traverse: 배달/서빙 로봇이 이동할 경로 계산
     
-    public ShelfData[] TraverseForDelivery()
+    public MyCell[] TraverseForDelivery()
     {
-        var list = new List<ShelfData>();
-        for (var y = TopEnter.Y; y >= BottomEnter.Y; y--)
-        {
-            var x = TopEnter.X;
-            var shelf = FindShelf(x, y);
-            if (shelf != null)
-            {
-                list.Add(shelf);
-                if (shelf.Size == 2)
-                    y--;
-            }
-        }
-        for (var y = BottomEnter.Y; y <= TopEnter.Y; y++)
-        {
-            var x = BottomEnter.X;
-            var shelf = FindShelf(x, y);
-            if (shelf != null)
-            {
-                list.Add(shelf);
-                if (shelf.Size == 2)
-                    y++;
-            }
-        }
-        return list.ToArray();
+        return _walkway;
     }
 
     /// <summary>서빙 로봇을 위한 경로 반환. 필요한 물품을 받은 뒤 선반 재고를 고려해서 경로를 반환한다.</summary>
-    public ShelfData[] TraverseForServing(Dictionary<Product, int> order)
+    public MyCell[] TraverseForServing()
     {
-        order = order.ToDictionary(o => o.Key, o => o.Value); // copy
-        var turnY = 0;
-        
-        #region calc turnY: 어디까지 돌고올지 계산한다.
-        // 선반 하단 부터 재고 파악한다.
-        var leftX = TopEnter.X;
-        var rightX = BottomEnter.X;
-        for (var y = BottomEnter.Y; y <= TopEnter.Y; y++)
-        {
-            // left right가 같은 상품일 수도 있다.
-            var leftShelf = FindShelf(leftX, y);
-            if (leftShelf != null)
-            {
-                if (order.TryGetValue(leftShelf.Product, out var leftOrderCount))
-                {
-                    // 선반에 뭐라도 하나라도 있으면 들러야 한다.
-                    if (leftShelf.Stock > 0 && leftOrderCount > 0)
-                    {
-                        // 필요한 상품 수 업데이트.
-                        order[leftShelf.Product] = Math.Max(0, leftOrderCount - leftShelf.Stock);
-                        turnY = y;
-                    }
-                }
-            }
-            var rightShelf = FindShelf(rightX, y);
-            if (rightShelf != null)
-            {
-                if (order.TryGetValue(rightShelf.Product, out var rightOrderCount))
-                {
-                    // 선반에 뭐라도 하나라도 있으면 들러야 한다.
-                    if (rightShelf.Stock > 0 && rightOrderCount > 0)
-                    {
-                        // 필요한 상품 수 업데이트.
-                        order[rightShelf.Product] = Math.Max(0, rightOrderCount - rightShelf.Stock);
-                        turnY = y;
-                    }
-                }
-            }
-        }
-        #endregion
-
-        if (turnY == 0)
-        {
-            // 이 선반 목록에선 집을게 없다.
-            return [];
-        }
-        
-        var list = new List<ShelfData>();
-        for (var y = BottomEnter.Y; y <= turnY; y++)
-        {
-            var x = BottomEnter.X;
-            var shelf = FindShelf(x, y);
-            if (shelf != null)
-            {
-                list.Add(shelf);
-                if (shelf.Size == 2)
-                    y++;
-            }
-        }
-        for (var y = turnY; y >= BottomEnter.Y; y--)
-        {
-            var x = TopEnter.X;
-            var shelf = FindShelf(x, y);
-            if (shelf != null)
-            {
-                list.Add(shelf);
-                if (shelf.Size == 2)
-                    y--;
-            }
-        }
-        
-        return list.ToArray();
+        return _walkway;
     }
     #endregion
 }

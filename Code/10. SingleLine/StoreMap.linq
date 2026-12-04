@@ -3,6 +3,7 @@
 </Query>
 
 #load "../basecode"
+#load "./Types"
 #load "./StaticData"
 #load "./ShelfGroup"
 
@@ -36,7 +37,7 @@ class StoreMap : IStoreMap
         _shelfGroups = SplitShelfGroup(_shelfs);
     }
 
-    #region Create Cell Product Pair
+    #region Create ShelfData
     private List<ShelfData> CreateShelfData(IStaticData staticData)
     {
         List<ShelfData> shelfList = new();
@@ -122,9 +123,10 @@ class StoreMap : IStoreMap
                 line.Add(shelf);
             }
         }
+        
         return items
-            .Select(line => new ShelfGroup(line.ToArray()))
-            .OrderBy(line => line.TopEnter.X)
+            .OrderBy(x => x.First().Positions[0].X)
+            .Select((line, index) => new ShelfGroup(index, line.ToArray()))
             .ToArray();
     }
     public ShelfGroup[] GetAllShelfGroup(int startIndex)

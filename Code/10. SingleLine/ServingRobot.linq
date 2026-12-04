@@ -3,6 +3,7 @@
 </Query>
 
 #load "../basecode"
+#load "./Types"
 #load "./ShelfGroup"
 #load "./StoreMap"
 #load "./PathManager"
@@ -22,8 +23,8 @@ class ServingRobot : RobotBase
     // 주문 중에서 내가 선반에 가서 담아야 하는 상품 수
     //private readonly Dictionary<Product, int> _remainProducts = new Dictionary<Product, int>();
     
-    public ServingRobot(ServingRobotInit init, IStaticData staticData, IStoreMap map, IPathManager pathManager)
-        : base(staticData, map, pathManager)
+    public ServingRobot(ServingRobotInit init, IStoreMap map, IPathManager pathManager)
+        : base(map, pathManager)
     {
         _myShelfGroups = init.MyShelfGroups;
         _myProducts = init.MyShelfGroups
@@ -159,19 +160,15 @@ class ServingRobot : RobotBase
     void PickFromShelf(int shelfGroupIndex, Dictionary<Product, int> totalOrderProducts)
     {
         var shelfGroup = _map.GetShelfGroup(shelfGroupIndex);
-        // 이 그룹에서 꺼낼 물건이 있을 때만 들어간다.
-        Product[] orderProducts = totalOrderProducts.Keys.ToArray();
-        if (shelfGroup.CanPickWithCount(totalOrderProducts))
+        foreach (var cell in shelfGroup.TraverseForServing())
         {
-            Goto(shelfGroup.BottomEnter, true);
-            var traverse = shelfGroup.TraverseForServing(totalOrderProducts);
-            foreach (var shelf in traverse)
-            {
-                if (this.IsFull)
-                    return;
+            Goto(cell);
+            if (this.IsFull)
+                return;
 
-                if (!GotoShelf(shelf))
-                    continue;
+            foreach (var shelf in shelfGroup.FindShelf(cell))
+            {
+                GotoShelf(shelf);
 
                 if (totalOrderProducts.TryGetValue(shelf.Product, out var remainCount))
                 {

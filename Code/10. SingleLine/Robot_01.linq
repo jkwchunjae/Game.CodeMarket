@@ -10,14 +10,14 @@
 
 var staticData = new StaticData();
 var storeMap = new StoreMap(staticData);
-var pathManager = new PathManager(storeMap);
+var pathManager = new PathManager();
 
 var init = new ServingRobotInit
 {
     MyShelfGroups = [0],
 };
 
-var servingRobot = new ServingRobot(init, staticData, storeMap, pathManager);
+var servingRobot = new ServingRobot(init, storeMap, pathManager);
 
 servingRobot.Run();
 

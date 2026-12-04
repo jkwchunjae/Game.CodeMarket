@@ -8,7 +8,7 @@
 void Main()
 {
     store = new TestStore();
-    var graph = Graph.Create();
+    var graph = Graph.Create(store.GetWidth(), store.GetHeight());
     graph.ToGridString().DumpTell();
 }
 

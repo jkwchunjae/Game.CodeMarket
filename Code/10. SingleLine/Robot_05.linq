@@ -10,16 +10,16 @@
 
 var staticData = new StaticData();
 var storeMap = new StoreMap(staticData);
-var pathManager = new PathManager(storeMap);
+var pathManager = new PathManager();
 
 var init = new DeliveryRobotInit
 {
-    StartIndex = 2,
-    MyShelfGroups = [2, 3, 4],
-    GarageX = 9,
+    MyShelfGroups = [2, 3],
+    GarageX = 7,
 };
 
 var deliveryRobot = new DeliveryRobot(init, staticData, storeMap, pathManager);
 
 deliveryRobot.Run();
 
+    
