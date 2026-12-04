@@ -13,8 +13,6 @@ interface IStoreMap
     /// 계산대의 위치. (로봇이 갈 수 있는 캐셔의 위치가 아니다.)
     MyCell[] Registers { get; }
 
-    /// <summary> 선반에 접근할 수 있는 셀 목록. 여기에서 넣고 뺄 수 있다. Graph를 만들 때 사용한다. </summary>
-    MyCell[] GetFrontOfShelfCells();
     /// <sumamry> 선반 그룹 목록을 반환한다. </summary>
     ShelfGroup[] GetAllShelfGroup(int startIndex);
     /// <sumamry> 선반 그룹 목록을 반환한다. </summary>
@@ -107,13 +105,6 @@ class StoreMap : IStoreMap
         }
     }
     #endregion
-
-    public MyCell[] GetFrontOfShelfCells()
-    {
-        return _shelfs
-            .SelectMany(x => x.Pickup.Select(p => p.Position))
-            .ToArray();
-    }
 
     #region ShelfGroup
     private ShelfGroup[] SplitShelfGroup(List<ShelfData> shelfs)

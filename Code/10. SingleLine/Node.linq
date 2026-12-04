@@ -3,6 +3,7 @@
 </Query>
 
 #load "../basecode"
+#load "./ShelfGroup"
 #load "./StoreMap"
 
 // 맵 구조
@@ -165,6 +166,11 @@ class Graph : IGraph
     static Rect[] CalcShelfBoxes(Graph graph, IStoreMap map)
     {
         List<Rect> boxes = new List<Rect>();
+        
+        foreach (var shelfGroup in map.GetAllShelfGroup(0))
+        {
+            shelfGroup.
+        }
         
         foreach (var shelfCell in map.GetFrontOfShelfCells())
         {

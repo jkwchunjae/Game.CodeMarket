@@ -41,37 +41,60 @@ record ShelfData(ProductData ProductData, MyCell[] Positions, PickupData[] Picku
     }
 }
 
-/// <summary>상점이 모여있는 단위. 보통 로봇 하나가 담당한다.</summary>
+/// <summary>
+/// 선반이 모여있는 단위. 보통 로봇 하나가 담당한다.
+/// 선반은 가운데 블럭 하나를 두고 마주보고 있다.
+/// 로봇은 한 번에 양쪽 선반에 모두 접근해서 물건을 고를 수 있다.
+/// 0: 위에서 아래로
+/// 1: 아래서 위로
+/// 2: 위에서 아래로
+/// 3: 아래서 위로
+/// 4: 아래서 위로
+/// </summary>
 class ShelfGroup
 {
     private readonly ShelfData[] _shelfs;
     public ShelfData[] Shelfs => _shelfs;
+    private readonly ShelfData[] _leftShelfs;
+    private readonly ShelfData[] _rightShelfs;
 
-    /// <summary>상단 입구 (좌측 상단)</summary>
-    public MyCell TopEnter { get; private set; }
-    /// <summary>하단 입구 (우측 하단)</summary>
-    public MyCell BottomEnter { get; private set; }
+    /// <summary>입구</summary>
+    public MyCell Enter { get; private set; }
+    /// <summary>출구</summary>
+    public MyCell Exit { get; private set; }
     /// <summary>이 선반 그룹에 있는 상품들 (이 그룹 담당 배송 로봇은 이 상품만 트럭에서 꺼내고, 서빙 로봇은 이 상품만 고객에게 제공한다.)</summary>
     public Product[] TargetProducts { get; private set; }
+    
+    /// <summary>일방 통행 방향</summary>
+    public Direction Direction { get; private set; }
 
-    public ShelfGroup(ShelfData[] shelfs)
+    public ShelfGroup(int index, ShelfData[] shelfs)
     {
         _shelfs = shelfs;
         
+        Direction = index switch
+        {
+            0 or 2 => Direction.Down,
+            _ => Direction.Up,
+        };
+
         MyCell[] pickupCells = shelfs.SelectMany(s => s.Pickup.Select(p => p.Position)).ToArray();
 
-        // top enter
-        var leftX = pickupCells.Min(p => p.X);
+        var middleX = pickupCells.Min(p => p.X);
         var topY = pickupCells.Max(p => p.Y);
-        TopEnter = new MyCell(leftX, topY);
-        // bottom enter
-        var rightX = pickupCells.Max(p => p.X);
         var bottomY = pickupCells.Min(p => p.Y);
-        BottomEnter = new MyCell(rightX, bottomY);
+        var top = new MyCell(middleX, topY);
+        var bottom = new MyCell(middleX, bottomY);
+        Enter = Direction == Direction.Up ? bottom : top;
+        Exit = Direction == Direction.Up ? top : bottom;
 
         TargetProducts = shelfs.Select(x => x.ProductData.Product)
             .Distinct().OfType<Product>()
             .ToArray();
+            
+        var leftShelfX = shelfs.Min(shelf => shelf.Positions[0].X);
+        _leftShelfs = shelfs.Where(shelf => shelf.Positions[0].X == leftShelfX).ToArray();
+        _rightShelfs = shelfs.Where(shelf => shelf.Positions[0].X != leftShelfX).ToArray();
     }
     
     #region Get BottomShelfs: 서빙 로봇 접근을 위해 하단 선반을 반환한다.
