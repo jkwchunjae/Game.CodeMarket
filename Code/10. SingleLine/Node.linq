@@ -19,24 +19,44 @@
 case1)
 
 
-  0 1 2 3 4 5 6 7 8
-8 _ _ _ g←g←g←g _ _
-        ↓ ↕ ↕ ↑    
-7 _ d←d←d←d←d←d _ _
-    ↓ ↕ ↕ ↕ ↕ ↑    
-6 _ d→d→d→d→d→d _ _
-    ↓ ↑     ↓ ↑    
-5 _ s↔s _ _ s↔s _ _
-    ↓ ↑     ↓ ↑    
-4 _ s↔s _ _ s↔s _ _
-    ↓ ↑     ↓ ↑    
-3 _ s↔s _ _ s↔s _ _
-    ↓ ↑     ↓ ↑    
-2 _ r←r←r←r←r←r←r←r
-    ↓ ↕ ↕ ↕ ↕ ↕ ↕ ↑
-1 _ r→r→r→r→r→r→r→r
-                   
-0 _ _ _ _ _ _ _ _ _
+  0 1 2 3 4 5 6 7 8 9 0 1 2 3 4 5 6 7 8 9
+8 _ _ _ _ _ o→o o→o _ _ _ _ _ _ _ _ _ _ _
+            ↑ ↓ ↑ ↓                     
+7 _ _ _ _ _ o o o o _ _ _ _ _ _ _ _ _ _ _
+            ↑ ↓ ↑ ↓                     
+6 _ _ _ _ _ o o o o _ _ _ _ _ _ _ _ _ _ _
+            ↑ ↓ ↑ ↓                     
+5 _ _ o←o←o←o←o o←o←o←o←o _ _ _ _ _ _ _ _
+      ↓     ↑     ↓     ↑               
+4 _ _ o _ _ o _ _ o _ _ o _ _ _ _ _ _ _ _
+      ↓     ↑     ↓     ↑               
+3 _ _ o _ _ o _ _ o _ _ o _ _ _ _ _ _ _ _
+      ↓     ↑     ↓     ↑               
+2 _ _ o _ _ o _ _ o _ _ o _ _ _ _ _ _ _ _
+      ↓     ↑     ↓     ↑               
+1 _ _ o _ _ o _ _ o _ _ o _ _ _ _ _ _ _ _
+      ↓     ↑     ↓     ↑               
+0 _ _ o _ _ o _ _ o _ _ o _ _ _ _ _ _ _ _
+      ↓     ↑     ↓     ↑               
+9 _ _ o _ _ o _ _ o _ _ o _ _ _ _ _ _ _ _
+      ↓     ↑     ↓     ↑               
+8 _ _ o _ _ o _ _ o _ _ o _ _ _ _ _ _ _ _
+      ↓     ↑     ↓     ↑               
+7 _ _ o _ _ o _ _ o _ _ o _ _ _ _ _ _ _ _
+      ↓     ↑     ↓     ↑               
+6 _ _ o→o→o→o _ _ o→o→o→o→o→o _ _ _ _ _ _
+      ↓ ↑ ↓ ↑     ↓ ↑ ↓ ↑   ↓           
+5 _ o←o←o←o←o←o←o←o←o←o←o←o←o←o _ _ _ _ _
+    ↓                     ↑ ↓ ↑         
+4 _ o→o→o→o→o→o→o→o→o→o→o→o→o o _ _ _ _ _
+                            ↓ ↑         
+3 _ _ _ _ _ _ _ _ _ _ _ _ _ o o _ _ _ _ _
+                            ↓ ↑         
+2 _ _ _ _ _ _ _ _ _ _ _ _ _ o o _ _ _ _ _
+                            ↓ ↑         
+1 _ _ _ _ _ _ _ _ _ _ _ _ _ o o _ _ _ _ _
+                            ↓ ↑         
+0 _ _ _ _ _ _ _ _ _ _ _ _ _ o→o _ _ _ _ _
 
 
 */
@@ -133,321 +153,138 @@ class Graph : IGraph
     /// 코드마켓의 컨텐츠 로직은 이 함수 안에만 존재해야한다.
     /// IGraph, INode에는 컨텐츠 로직이 들어있지 않은 순수 graph객체여야한다.
     /// </summary>
-    public static IGraph Create(IStoreMap map)
+    public static IGraph Create()
     {
         var width = store.GetWidth();
         var height = store.GetHeight();
 
         var graph = new Graph(width, height);
 
-        // 계산대 위쪽만 고려했을 때 진열대가 있는 범위의 높이.
-        // 계산대 아래쪽에 자판기가 있을 수 있다.
-        // 그것은 당장 고려하지 않는다.
-        Rect[] shelfBoxes = CalcShelfBoxes(graph, map);
+        // 계산대 앞 통로
+        graph.nodes[1, 4].CanGotoRight();
+        graph.nodes[2, 4].CanGotoRight();
+        graph.nodes[3, 4].CanGotoRight();
+        graph.nodes[4, 4].CanGotoRight();
+        graph.nodes[5, 4].CanGotoRight();
+        graph.nodes[6, 4].CanGotoRight();
+        graph.nodes[7, 4].CanGotoRight();
+        graph.nodes[8, 4].CanGotoRight();
+        graph.nodes[9, 4].CanGotoRight();
+        graph.nodes[10, 4].CanGotoRight();
+        graph.nodes[11, 4].CanGotoRight();
+        graph.nodes[12, 4].CanGotoRight();
+        graph.nodes[12, 4].CanGotoUp();
+        graph.nodes[13, 5].CanGotoLeft();
+        graph.nodes[12, 5].CanGotoLeft();
+        graph.nodes[11, 5].CanGotoLeft();
+        graph.nodes[10, 5].CanGotoLeft();
+        graph.nodes[9, 5].CanGotoLeft();
+        graph.nodes[8, 5].CanGotoLeft();
+        graph.nodes[7, 5].CanGotoLeft();
+        graph.nodes[6, 5].CanGotoLeft();
+        graph.nodes[5, 5].CanGotoLeft();
+        graph.nodes[4, 5].CanGotoLeft();
+        graph.nodes[3, 5].CanGotoLeft();
+        graph.nodes[2, 5].CanGotoLeft();
+        graph.nodes[1, 5].CanGotoDown();
 
-        // 계산대를 기준으로 생각해야함.
-        // 계산대가 여러개 있을 수 있음. 가로로 죽 늘어선 형태 계산대 간격이 벌어져 있을 수 있음.
-        Rect registerBox = CalcRegisterBox(graph, shelfBoxes);
+        // 왼쪽 진열대 통로
+        graph.nodes[2, 15].CanGotoDown();
+        graph.nodes[2, 14].CanGotoDown();
+        graph.nodes[2, 13].CanGotoDown();
+        graph.nodes[2, 12].CanGotoDown();
+        graph.nodes[2, 11].CanGotoDown();
+        graph.nodes[2, 10].CanGotoDown();
+        graph.nodes[2, 9].CanGotoDown();
+        graph.nodes[2, 8].CanGotoDown();
+        graph.nodes[2, 7].CanGotoDown();
+        graph.nodes[2, 6].CanGotoRight();
+        graph.nodes[3, 6].CanGotoRight();
+        graph.nodes[4, 6].CanGotoRight();
+        graph.nodes[5, 6].CanGotoUp();
+        graph.nodes[5, 7].CanGotoUp();
+        graph.nodes[5, 8].CanGotoUp();
+        graph.nodes[5, 9].CanGotoUp();
+        graph.nodes[5, 10].CanGotoUp();
+        graph.nodes[5, 11].CanGotoUp();
+        graph.nodes[5, 12].CanGotoUp();
+        graph.nodes[5, 13].CanGotoUp();
+        graph.nodes[5, 14].CanGotoUp();
+        graph.nodes[5, 15].CanGotoLeft();
+        graph.nodes[4, 15].CanGotoLeft();
+        graph.nodes[3, 15].CanGotoLeft();
+        graph.nodes[2, 6].CanGotoDown();
+        graph.nodes[3, 5].CanGotoUp();
+        graph.nodes[4, 6].CanGotoDown();
+        graph.nodes[5, 5].CanGotoUp();
 
-        // 차고앞, 배달로봇 동선 박스. 각각 구한다.
-        Rect garageBox = CalcGarageBox();
-        Rect deliveryBox = CalcDeliveryBox(graph, garageBox, shelfBoxes);
-        
-        MakeRegisterBoxConnection(graph, registerBox);
-        MakeShelfBoxesConnection(graph, shelfBoxes);
-        MakeDeliveryBoxConnection(graph, garageBox, deliveryBox);
-        
+        // 오른쪽 진열대 통로
+        graph.nodes[8, 15].CanGotoDown();
+        graph.nodes[8, 14].CanGotoDown();
+        graph.nodes[8, 13].CanGotoDown();
+        graph.nodes[8, 12].CanGotoDown();
+        graph.nodes[8, 11].CanGotoDown();
+        graph.nodes[8, 10].CanGotoDown();
+        graph.nodes[8, 9].CanGotoDown();
+        graph.nodes[8, 8].CanGotoDown();
+        graph.nodes[8, 7].CanGotoDown();
+        graph.nodes[8, 6].CanGotoRight();
+        graph.nodes[9, 6].CanGotoRight();
+        graph.nodes[10, 6].CanGotoRight();
+        graph.nodes[11, 6].CanGotoUp();
+        graph.nodes[11, 7].CanGotoUp();
+        graph.nodes[11, 8].CanGotoUp();
+        graph.nodes[11, 9].CanGotoUp();
+        graph.nodes[11, 10].CanGotoUp();
+        graph.nodes[11, 11].CanGotoUp();
+        graph.nodes[11, 12].CanGotoUp();
+        graph.nodes[11, 13].CanGotoUp();
+        graph.nodes[11, 14].CanGotoUp();
+        graph.nodes[11, 15].CanGotoLeft();
+        graph.nodes[10, 15].CanGotoLeft();
+        graph.nodes[9, 15].CanGotoLeft();
+        graph.nodes[8, 6].CanGotoDown();
+        graph.nodes[9, 5].CanGotoUp();
+        graph.nodes[10, 6].CanGotoDown();
+        graph.nodes[11, 5].CanGotoUp();
+
+        // 차고 통로
+        graph.nodes[5, 15].CanGotoUp();
+        graph.nodes[5, 16].CanGotoUp();
+        graph.nodes[5, 17].CanGotoUp();
+        graph.nodes[5, 18].CanGotoRight();
+        graph.nodes[6, 18].CanGotoDown();
+        graph.nodes[6, 17].CanGotoDown();
+        graph.nodes[6, 16].CanGotoDown();
+        graph.nodes[6, 15].CanGotoLeft();
+        graph.nodes[8, 15].CanGotoLeft();
+        graph.nodes[7, 15].CanGotoUp();
+        graph.nodes[7, 16].CanGotoUp();
+        graph.nodes[7, 17].CanGotoUp();
+        graph.nodes[7, 18].CanGotoRight();
+        graph.nodes[8, 18].CanGotoDown();
+        graph.nodes[8, 17].CanGotoDown();
+        graph.nodes[8, 16].CanGotoDown();
+
+        // 오른쪽 우회 통로
+        graph.nodes[11, 6].CanGotoRight();
+        graph.nodes[12, 6].CanGotoRight();
+        graph.nodes[13, 6].CanGotoDown();
+        graph.nodes[13, 5].CanGotoDown();
+        graph.nodes[13, 4].CanGotoDown();
+        graph.nodes[13, 3].CanGotoDown();
+        graph.nodes[13, 2].CanGotoDown();
+        graph.nodes[13, 1].CanGotoDown();
+        graph.nodes[13, 0].CanGotoRight();
+        graph.nodes[14, 0].CanGotoUp();
+        graph.nodes[14, 1].CanGotoUp();
+        graph.nodes[14, 2].CanGotoUp();
+        graph.nodes[14, 3].CanGotoUp();
+        graph.nodes[14, 4].CanGotoUp();
+        graph.nodes[14, 5].CanGotoLeft();
+
         return graph;
     }
-    
-    #region Calc Box
-    #region Shelf Box
-    /// shelf box는 가로2, 세로N 짜리 박스의 묶음이다.
-    static Rect[] CalcShelfBoxes(Graph graph, IStoreMap map)
-    {
-        List<Rect> boxes = new List<Rect>();
-        
-        foreach (var shelfGroup in map.GetAllShelfGroup(0))
-        {
-            shelfGroup.
-        }
-        
-        foreach (var shelfCell in map.GetFrontOfShelfCells())
-        {
-            var box = boxes.FirstOrDefault(box => ContainsInShelfBox(box, shelfCell.X, shelfCell.Y));
-            if (box is null)
-            {
-                boxes.Add(new Rect(shelfCell.X, shelfCell.Y, 1, 1));
-            }
-            else
-            {
-                boxes[boxes.IndexOf(box)] = UpdateShelfBox(box, shelfCell.X, shelfCell.Y);
-            }
-        }
-        
-        foreach (var box in boxes)
-        {
-            for (var x = box.X; x <= box.XEnd; x++)
-                for (var y = box.Y; y <= box.YEnd; y++)
-                    graph.nodes[x, y].CellType = "s";
-        }
-
-        var maxHeight = boxes.Max(box => box.Height);
-
-        boxes = boxes
-            .Select(box => new Rect(box.X, box.Y, box.Width, maxHeight))
-            .ToList();
-        
-        return boxes.ToArray();
-    }
-    static Rect UpdateShelfBox(Rect box, int x, int y)
-    {
-        if (box.X != x)
-        {
-            var newX = Math.Min(box.X, x);
-            var newWidth = Math.Max(box.XEnd, x) - newX + 1;
-            box = new Rect(newX, box.Y, newWidth, box.Height);
-        }
-        if (box.Y != y)
-        {
-            var newY = Math.Min(box.Y, y);
-            var newHeight = Math.Max(box.YEnd, y) - newY + 1;
-            box = new Rect(box.X, newY, box.Width, newHeight);
-        }
-        return box;
-    }
-    /// <summary> (x, y)가 box에 포함되는지 체크. 정확히 포함되지 않더라도 같은 box로 판단되면 true</summary>
-    static bool ContainsInShelfBox(Rect box, int x, int y)
-    {
-        // x좌표만 보면 될지도?
-        if (Math.Abs(box.X - x) <= 1)
-        {
-            return true;
-        }
-        else
-        {
-            return false;
-        }
-    }
-    #endregion
-    
-    #region Register Box
-    static Rect CalcRegisterBox(Graph graph, Rect[] shelfBoxes)
-    {
-        // 계산대는 모두 같은 행에 있다. (y값이 같다.)
-        List<Cell> registerCells = store.FindAll(Entity.Register)
-            .Concat(store.FindAll(Entity.Bag))
-            .ToList();
-
-        if (registerCells.Count() == 0)
-        {
-            throw new InvalidOperationException("계산대를 찾을 수 없습니다. store.FindAll(Entity.Register).Count() == 0.");
-        }
-        var minX = Math.Min(shelfBoxes.Min(s => s.X), registerCells.Min(c => c.GetX()));
-        var maxX = Math.Max(shelfBoxes.Max(s => s.XEnd), registerCells.Max(c => c.GetX()));
-        var shelfMinY = shelfBoxes.Min(x => x.Y);
-        var registerY = registerCells[0].GetY();
-        var y = registerY + 1;
-        var height = shelfMinY - registerY - 1;
-        var box = new Rect(minX, y, maxX - minX + 1, height);
-
-        for (var x = box.X; x <= box.XEnd; x++)
-            for (var yy = box.Y; yy <= box.YEnd; yy++)
-                graph.nodes[x, yy].CellType = "r";
-        return box;
-    }
-    #endregion
-    
-    #region Garage Box
-    /// 차고 앞 세로1, 가로4짜리 box.
-    static Rect CalcGarageBox()
-    {
-        
-        var garageX = store.GetGarageX();
-        var garageY = store.GetGarageY();
-        
-        var x = garageX;
-        var width = 1;
-        if (store.IsFree(garageX - 1, garageY))
-        {
-            x = garageX - 1;
-            width += 1;
-        }
-        if (store.IsFree(garageX + 1, garageY))
-        {
-            width += 1;
-        }
-        return new Rect(x, garageY, width, 1);
-    }
-    #endregion
-    
-    #region Delivery Box
-    /// <summary>
-    /// 배달 로봇이 움직일 공간
-    /// 아래로는 선반 박스와 닿아야 하고, 위로는 차고 박스랑 닿아야한다.
-    /// </summary>
-    static Rect CalcDeliveryBox(Graph graph, Rect garageBox, Rect[] shelfBoxes)
-    {
-        var minX = Math.Min(garageBox.X, shelfBoxes.Min(s => s.X));
-        var maxX = Math.Max(garageBox.X, shelfBoxes.Max(s => s.XEnd));
-        var minY = shelfBoxes.Max(s => s.YEnd) + 1;
-        var maxY = garageBox.Y - 1;
-
-        var box  = new Rect(minX, minY, maxX - minX + 1, maxY - minY + 1);
-        for (var x = box.X; x <= box.XEnd; x++)
-            for (var yy = box.Y; yy <= box.YEnd; yy++)
-                graph.nodes[x, yy].CellType = "d";
-        return box;
-    }
-    #endregion
-    #endregion
-    
-    #region Make Connection
-    #region Register Box
-    static void MakeRegisterBoxConnection(Graph graph, Rect registerBox)
-    {
-        // 2 _ r←r←r←r←r←r←r←r
-        //     ↓ ↕ ↕ ↕ ↕ ↕ ↕ ↑
-        // 1 _ r→r→r→r→r→r→r→r
-        
-        // 1번 행 우측 일방통행
-        for (var x = registerBox.X; x <= registerBox.XEnd - 1; x++)
-        {
-            var y = registerBox.Y;
-            graph.nodes[x, y].CanGotoRight();
-        }
-        // 2번 행 좌측 일방통행
-        for (var x = registerBox.X + 1; x <= registerBox.XEnd; x++)
-        {
-            var y = registerBox.YEnd;
-            graph.nodes[x, y].CanGotoLeft();
-        }
-        // 가장 좌측 열 아래로 일방통행
-        for (var y = registerBox.Y + 1; y <= registerBox.YEnd; y++)
-        {
-            var x = registerBox.X;
-            graph.nodes[x, y].CanGotoDown();
-        }
-        // 가장 우측 열 위로 일방통행
-        for (var y = registerBox.Y; y <= registerBox.YEnd - 1; y++)
-        {
-            var x = registerBox.XEnd;
-            graph.nodes[x, y].CanGotoUp();
-        }
-        // 중앙 영역 양방향 통행
-        for (var x = registerBox.X; x <= registerBox.XEnd; x++)
-        {
-            for (var y = registerBox.Y; y <= registerBox.YEnd; y++)
-            {
-                // 위로 올라갈 수 있는 셀 처리
-                if (x != registerBox.X && x != registerBox.XEnd && y != registerBox.YEnd)
-                {
-                    graph.nodes[x, y].CanGotoUp();
-                }
-                // 아래로 내려갈 수 있는 셀 처리
-                if (x != registerBox.X && x != registerBox.XEnd && y != registerBox.Y)
-                {
-                    graph.nodes[x, y].CanGotoDown();
-                }
-                // 왼쪽으로 갈 수 있는 셀 처리
-                if (y != registerBox.Y && y != registerBox.YEnd && x != registerBox.X)
-                {
-                    graph.nodes[x, y].CanGotoLeft();
-                }
-                // 오른쪽으로 갈 수 있는 셀 처리
-                if (y != registerBox.Y && y != registerBox.YEnd && x != registerBox.XEnd)
-                {
-                    graph.nodes[x, y].CanGotoRight();
-                }
-            }
-        }
-    }
-    #endregion
-
-    #region Shelf Box
-    static void MakeShelfBoxesConnection(Graph graph, Rect[] shelfBoxes)
-    {
-/*
-  0 1 2 3 4 5 6 7 8
-6 _ d→d→d→d→d→d _ _
-    ↓ ↑     ↓ ↑    
-5 _ s↔s _ _ s↔s _ _
-    ↓ ↑     ↓ ↑    
-4 _ s↔s _ _ s↔s _ _
-    ↓ ↑     ↓ ↑    
-3 _ s↔s _ _ s↔s _ _
-    ↓ ↑     ↓ ↑    
-2 _ r←r←r←r←r←r←r←r
-*/
-        foreach (var shelfBox in shelfBoxes)
-        {
-            // 왼쪽은 아래로, 오른쪽은 위로.
-            for (var y = shelfBox.Y + 1; y <= shelfBox.YEnd; y++)
-            {
-                var x = shelfBox.X;
-                graph.nodes[x, y].CanGotoDown();
-            }
-            for (var y = shelfBox.Y; y <= shelfBox.YEnd - 1; y++)
-            {
-                var x = shelfBox.X + 1;
-                graph.nodes[x, y].CanGotoUp();
-            }
-            // 선반 내부는 양방향으로 연결한다.
-            for (var y = shelfBox.Y; y <= shelfBox.YEnd; y++)
-            {
-                //if (y != shelfBox.YEnd)
-                    graph.nodes[shelfBox.X, y].CanGotoRight();
-                //if (y != shelfBox.Y)
-                    graph.nodes[shelfBox.X + 1, y].CanGotoLeft();
-            }
-
-            // 왼쪽 아래에선 계산대 박스로 내려갈 수 있어야 하고,
-            graph.nodes[shelfBox.X, shelfBox.Y].CanGotoDown();
-            // 오른쪽 아래 계산대 박스에선 선반 박스로 올라올 수 있어야 한다.
-            graph.nodes[shelfBox.XEnd, shelfBox.Y - 1].CanGotoUp();
-            // 왼쪽 위 배달 박스에선 선반 박스로 내려올 수 있어야 한다.
-            graph.nodes[shelfBox.X, shelfBox.YEnd + 1].CanGotoDown();
-            // 오른쪽 위에선 배달 박스로 올라갈 수 있어야 한다.
-            graph.nodes[shelfBox.XEnd, shelfBox.YEnd].CanGotoUp();
-        }
-    }
-    #endregion
-    
-    #region Delivery Box
-    static void MakeDeliveryBoxConnection(Graph graph, Rect garageBox, Rect deliveryBox)
-    {
-/*
-  0 1 2 3 4 5 6 7 8
-8 _ _ _ g←g←g←g _ _
-        ↓ ↕ ↕ ↑    
-7 _ d←d←d←d←d←d _ _
-    ↓ ↕ ↕ ↕ ↕ ↑    
-6 _ d→d→d→d→d→d _ _
-*/
-        // 배달 박스 생긴게 계산대 생긴거랑 같다?!
-        // 재활용하자.
-        MakeRegisterBoxConnection(graph, deliveryBox);
-
-        // 차고 연결
-        // 양쪽 끝 일방통행
-        graph.nodes[garageBox.X, garageBox.Y].CanGotoDown();
-        graph.nodes[garageBox.XEnd, garageBox.Y - 1].CanGotoUp();
-        
-        // 중간 양방통행 (한 칸이거나 없거나. 그런데 확장성을 고려해서 for로 해본다. 처음 설계도 4칸이었고..)
-        for (var x = garageBox.X + 1; x <= garageBox.XEnd - 1; x++)
-        {
-            graph.nodes[x, garageBox.Y].CanGotoDown();
-            graph.nodes[x, garageBox.Y - 1].CanGotoUp();
-        }
-        
-        // 차고 안에서는 왼쪽 일방통행
-        for (var x = garageBox.X + 1; x <= garageBox.XEnd; x++)
-        {
-            graph.nodes[x, garageBox.Y].CanGotoLeft();
-        }
-    }
-    #endregion
-    #endregion
 }
 
 
