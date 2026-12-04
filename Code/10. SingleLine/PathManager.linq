@@ -2,111 +2,168 @@
   <Namespace>System.Threading.Tasks</Namespace>
 </Query>
 
-#load "./StoreMap"
-#load "./ShelfGroup"
-#load "./Node"
+#load "./Types"
 
 interface IPathManager
 {
     /// <summary>시작점과 도착점을 포함하는 최단 경로. 도달할 수 없으면 빈 배열을 반환한다.</summary>
-    MyCell[] GetPath(MyCell start, MyCell end, StartEnd[] excepted);
-
-    /// <summary>최단 경로가 가장 짧은 후보를 반환한다. 거리가 같으면 먼저 나온 후보를, 도달 가능한 후보가 없으면 null을 반환한다.</summary>
-    MyCell? GetNearest(MyCell start, IEnumerable<MyCell> candidates);
+    MyCell[] GetPath(MyCell start, MyCell end);
 }
 
-record StartEnd(MyCell Start, MyCell End);
 class PathManager : IPathManager
 {
-    private readonly IStoreMap _map;
-    private readonly IGraph _graph;
-    private readonly Dictionary<StartEnd, MyCell[]> _cache = new();
-    
-    public PathManager(IStoreMap map)
+    private const int Width = 14;
+    private const int Height = 19;
+
+    public PathManager() { }
+
+    private static int GetCellIndex(MyCell cell)
     {
-        _map = map;
-        _graph = Graph.Create(map);
-    }
-    
-    private MyCell[] GetPathFromCache(MyCell start, MyCell end)
-    {
-        if (_cache.Any(x => x.Key.Start.Equal(start) && x.Key.End.Equal(end)))
-        {
-            var cached = _cache.FirstOrDefault(x => x.Key.Start.Equal(start) && x.Key.End.Equal(end));
-            return cached.Value;
-        }
-        else
-        {
-            return null;
-        }
+        if (cell.X < 0 || cell.X >= Width || cell.Y < 0 || cell.Y >= Height)
+            return -1;
+
+        return cell.Y * Width + cell.X;
     }
 
-    public MyCell? GetNearest(MyCell start, IEnumerable<MyCell> candidates)
+    public MyCell[] GetPath(MyCell start, MyCell end)
     {
-        MyCell? nearest = null;
-        var shortestLength = int.MaxValue;
-        foreach (var candidate in candidates)
+        var current = GetCellIndex(start);
+        var target = GetCellIndex(end);
+        if (current < 0 || target < 0)
+            return Array.Empty<MyCell>();
+
+        var from = RouteIndices[current] - 1;
+        var to = RouteIndices[target] - 1;
+        if (current == target)
+            return new[] { start };
+        if (from < 0 || to < 0 || FirstSteps[from][to] == '.')
+            return Array.Empty<MyCell>();
+
+        var path = new List<MyCell> { start };
+        while (current != target)
         {
-            var length = GetPath(start, candidate, Array.Empty<StartEnd>()).Length;
-            if (length == 0 || length >= shortestLength)
-                continue;
-
-            nearest = candidate;
-            shortestLength = length;
-            if (length == 1)
-                break;
-        }
-
-        return nearest;
-    }
-
-    public MyCell[] GetPath(MyCell start, MyCell end, StartEnd[] excepted)
-    {
-        if (excepted.Count() == 0)
-        {
-            var cached = GetPathFromCache(start, end);
-            if (cached != null)
-                return cached;
-        }
-        
-        var startNode = _graph.GetNode(start.X, start.Y);
-        var endNode = _graph.GetNode(end.X, end.Y);
-        var queue = new Queue<INode>();
-        // 방문 여부와 경로 복원에 필요한 이전 노드를 함께 기록한다.
-        var previous = new Dictionary<INode, INode?> { [startNode] = null };
-        queue.Enqueue(startNode);
-
-        // 모든 간선의 이동 비용이 같으므로 BFS로 최단 경로를 찾는다.
-        while (queue.Count > 0)
-        {
-            var current = queue.Dequeue();
-            if (current == endNode)
+            current += FirstSteps[from][to] switch
             {
-                var path = new List<MyCell>();
-                for (INode? node = current; node is not null; node = previous[node])
-                {
-                    path.Add(new MyCell(node.X, node.Y));
-                }
-                path.Reverse();
-                var result = path.ToArray();
-                if (excepted.Count() == 0)
-                {
-                    _cache[new StartEnd(start, end)] = result;
-                }
-                return result;
-            }
-
-            foreach (var next in current.Next)
-            {
-                if (excepted.Any(edge => edge.Start.X == current.X && edge.Start.Y == current.Y &&
-                                         edge.End.X == next.X && edge.End.Y == next.Y))
-                    continue;
-
-                if (previous.TryAdd(next, current))
-                    queue.Enqueue(next);
-            }
+                'U' => Width,
+                'D' => -Width,
+                'L' => -1,
+                'R' => 1,
+                _ => throw new InvalidOperationException("최단 경로 테이블에 이동 방향이 없습니다.")
+            };
+            path.Add(new MyCell(current % Width, current / Width));
+            from = RouteIndices[current] - 1;
         }
 
-        return Array.Empty<MyCell>();
+        return path.ToArray();
     }
+
+    private static int[] CreateRouteIndices()
+    {
+        var indices = new int[Width * Height];
+        // 0은 통행 셀이 아닌 좌표를 뜻한다.
+        for (var i = 0; i < RouteCells.Length; i++)
+            indices[RouteCells[i]] = i + 1;
+
+        return indices;
+    }
+
+    // Graph.Create의 단방향 간선으로 Floyd–Warshall 최단 거리를 계산했다.
+    // 각 행과 열은 RouteCells 순서이며 값은 목적지까지의 첫 이동 방향이다.
+    // 길이가 같으면 Node.Next에서 먼저 나오는 방향을 사용한다.
+    // 좌표는 y * Width + x로 기록한다. '.'은 이동할 필요가 없거나 도달할 수 없는 경우다.
+    private static readonly int[] RouteCells =
+        {
+            30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 44, 45,
+            46, 47, 48, 49, 50, 51, 52, 53, 58, 59, 60, 61,
+            64, 65, 66, 67, 72, 75, 78, 81, 86, 89, 92, 95,
+            100, 103, 106, 109, 114, 117, 120, 123, 128, 131, 134, 137,
+            142, 145, 148, 151, 156, 159, 162, 165, 170, 173, 176, 179,
+            184, 185, 186, 187, 188, 189, 190, 191, 192, 193, 202, 203,
+            216, 217, 230, 231, 244, 245, 258, 259,
+        };
+    private static readonly string[] FirstSteps =
+        {
+            ".RRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRR", // (2, 2)
+            "R.RRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRR", // (3, 2)
+            "RR.RRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRR", // (4, 2)
+            "RRR.RRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRR", // (5, 2)
+            "RRRR.RRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRR", // (6, 2)
+            "RRRRR.RRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRR", // (7, 2)
+            "RRRRRR.RRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRR", // (8, 2)
+            "UUUUUUU.RRUUUUUUUURRUUUURRRRUURRUURRUURRUURRUURRUURRUURRUURRUUUUURRRRRURURURURUR", // (9, 2)
+            "RRRRRRRR.RRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRR", // (10, 2)
+            "UUUUUUUUU.UUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUU", // (11, 2)
+            "DDDDDDDDDD.DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD", // (2, 3)
+            "LLLLLLLLLLL.LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL", // (3, 3)
+            "LLLLLLLLLLLL.LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL", // (4, 3)
+            "LLLLLLLLLLLLL.LLLLLLUUUULLLLUULLUULLUULLUULLUULLUULLUULLUULLUUUUULLLLLULULULULUL", // (5, 3)
+            "LLLLLLLLLLLLLL.LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL", // (6, 3)
+            "LLLLLLLLLLLLLLL.LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL", // (7, 3)
+            "LLLLLLLLLLLLLLLL.LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL", // (8, 3)
+            "LLLLLLLLLLLLLLLLL.LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL", // (9, 3)
+            "LLLLLLLLLLLLLLLLLL.LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL", // (10, 3)
+            "LLLLLLLLLLLLLLLLLLL.LLLLUUUULLUULLUULLUULLUULLUULLUULLUULLUULLLLLUUUUULULULULULU", // (11, 3)
+            "DDDDDDDDDDDDDDDDDDDD.RRRDDDDRRDDRRDDRRDDRRDDRRDDRRDDRRDDRRDDRRRRRDDDDDRDRDRDRDRD", // (2, 4)
+            "RRRRRRRRRRRRRRRRRRRRR.RRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRR", // (3, 4)
+            "RRRRRRRRRRRRRRRRRRRRRR.RRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRR", // (4, 4)
+            "UUUUUUUUUUUUUUUUUUUUUUU.UUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUU", // (5, 4)
+            "DDDDDDDDDDDDDDDDDDDDDDDD.RRRDDRRDDRRDDRRDDRRDDRRDDRRDDRRDDRRDDDDDRRRRRDRDRDRDRDR", // (8, 4)
+            "RRRRRRRRRRRRRRRRRRRRRRRRR.RRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRR", // (9, 4)
+            "RRRRRRRRRRRRRRRRRRRRRRRRRR.RRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRR", // (10, 4)
+            "UUUUUUUUUUUUUUUUUUUUUUUUUUU.UUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUU", // (11, 4)
+            "DDDDDDDDDDDDDDDDDDDDDDDDDDDD.DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD", // (2, 5)
+            "UUUUUUUUUUUUUUUUUUUUUUUUUUUUU.UUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUU", // (5, 5)
+            "DDDDDDDDDDDDDDDDDDDDDDDDDDDDDD.DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD", // (8, 5)
+            "UUUUUUUUUUUUUUUUUUUUUUUUUUUUUUU.UUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUU", // (11, 5)
+            "DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD.DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD", // (2, 6)
+            "UUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUU.UUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUU", // (5, 6)
+            "DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD.DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD", // (8, 6)
+            "UUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUU.UUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUU", // (11, 6)
+            "DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD.DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD", // (2, 7)
+            "UUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUU.UUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUU", // (5, 7)
+            "DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD.DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD", // (8, 7)
+            "UUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUU.UUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUU", // (11, 7)
+            "DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD.DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD", // (2, 8)
+            "UUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUU.UUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUU", // (5, 8)
+            "DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD.DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD", // (8, 8)
+            "UUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUU.UUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUU", // (11, 8)
+            "DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD.DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD", // (2, 9)
+            "UUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUU.UUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUU", // (5, 9)
+            "DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD.DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD", // (8, 9)
+            "UUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUU.UUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUU", // (11, 9)
+            "DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD.DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD", // (2, 10)
+            "UUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUU.UUUUUUUUUUUUUUUUUUUUUUUUUUUUUU", // (5, 10)
+            "DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD.DDDDDDDDDDDDDDDDDDDDDDDDDDDDD", // (8, 10)
+            "UUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUU.UUUUUUUUUUUUUUUUUUUUUUUUUUUU", // (11, 10)
+            "DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD.DDDDDDDDDDDDDDDDDDDDDDDDDDD", // (2, 11)
+            "UUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUU.UUUUUUUUUUUUUUUUUUUUUUUUUU", // (5, 11)
+            "DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD.DDDDDDDDDDDDDDDDDDDDDDDDD", // (8, 11)
+            "UUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUU.UUUUUUUUUUUUUUUUUUUUUUUU", // (11, 11)
+            "DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD.DDDDDDDDDDDDDDDDDDDDDDD", // (2, 12)
+            "UUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUU.UUUUUUUUUUUUUUUUUUUUUU", // (5, 12)
+            "DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD.DDDDDDDDDDDDDDDDDDDDD", // (8, 12)
+            "UUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUU.UUUUUUUUUUUUUUUUUUUU", // (11, 12)
+            "DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD.DDDDDDDDDDDDDDDDDDD", // (2, 13)
+            "LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL.LLLLLLLLLLLLLLLLLL", // (3, 13)
+            "LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL.LLLLLLLLLLLLLLLLL", // (4, 13)
+            "LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL.RLLLLLRLRLRLRLRL", // (5, 13)
+            "LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL.LLLLLULULULULUL", // (6, 13)
+            "RRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRR.RRRRRURURURURU", // (7, 13)
+            "DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDL.DDDDLDLDLDLDL", // (8, 13)
+            "LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL.LLLLLLLLLLLL", // (9, 13)
+            "LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL.LLLLLLLLLLL", // (10, 13)
+            "LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL.LLLLLLLLLL", // (11, 13)
+            "DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD.DUDUDUDUD", // (6, 14)
+            "DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD.DUDUDUDU", // (7, 14)
+            "DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD.DUDUDUD", // (6, 15)
+            "DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD.DUDUDU", // (7, 15)
+            "DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD.DUDUD", // (6, 16)
+            "DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD.DUDU", // (7, 16)
+            "DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD.DUD", // (6, 17)
+            "DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD.DU", // (7, 17)
+            "DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD.D", // (6, 18)
+            "DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD.", // (7, 18)
+        };
+
+    private static readonly int[] RouteIndices = CreateRouteIndices();
 }

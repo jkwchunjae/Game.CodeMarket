@@ -16,49 +16,45 @@
 //
 // direction: ←→↔↕↑↓
 /*
-case1)
+MarketMap.xlsx Sheet1
+  0 1 2 3 4 5 6 7 8 9 0 1 2 3 4 5 6 7 8 9 0 1 2 3 4
+8 _ _ _ _ _ _ o o _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+              ↕ ↕
+7 _ _ _ _ _ _ o o _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+              ↕ ↕
+6 _ _ _ _ _ _ o o _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+              ↕ ↕
+5 _ _ _ _ _ _ o o _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+              ↕ ↕
+4 _ _ _ _ _ _ o o _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+              ↕ ↕
+3 _ _ o←o←o←o↔o o↔o←o←o←o _ _ _ _ _ _ _ _ _ _ _ _ _
+      ↓     ↑     ↓     ↑
+2 _ _ o _ _ o _ _ o _ _ o _ _ _ _ _ _ _ _ _ _ _ _ _
+      ↓     ↑     ↓     ↑
+1 _ _ o _ _ o _ _ o _ _ o _ _ _ _ _ _ _ _ _ _ _ _ _
+      ↓     ↑     ↓     ↑
+0 _ _ o _ _ o _ _ o _ _ o _ _ _ _ _ _ _ _ _ _ _ _ _
+      ↓     ↑     ↓     ↑
+9 _ _ o _ _ o _ _ o _ _ o _ _ _ _ _ _ _ _ _ _ _ _ _
+      ↓     ↑     ↓     ↑
+8 _ _ o _ _ o _ _ o _ _ o _ _ _ _ _ _ _ _ _ _ _ _ _
+      ↓     ↑     ↓     ↑
+7 _ _ o _ _ o _ _ o _ _ o _ _ _ _ _ _ _ _ _ _ _ _ _
+      ↓     ↑     ↓     ↑
+6 _ _ o _ _ o _ _ o _ _ o _ _ _ _ _ _ _ _ _ _ _ _ _
+      ↓     ↑     ↓     ↑
+5 _ _ o _ _ o _ _ o _ _ o _ _ _ _ _ _ _ _ _ _ _ _ _
+      ↓     ↑     ↓     ↑
+4 _ _ o→o→o→o _ _ o→o→o→o _ _ _ _ _ _ _ _ _ _ _ _ _
+      ↓     ↑     ↓     ↑
+3 _ _ o←o←o←o←o←o←o←o←o←o _ _ _ _ _ _ _ _ _ _ _ _ _
+      ↓             ↑   ↑
+2 _ _ o→o→o→o→o→o→o→o→o→o _ _ _ _ _ _ _ _ _ _ _ _ _
 
+1 _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
 
-  0 1 2 3 4 5 6 7 8 9 0 1 2 3 4 5 6 7 8 9
-8 _ _ _ _ _ o→o o→o _ _ _ _ _ _ _ _ _ _ _
-            ↑ ↓ ↑ ↓                     
-7 _ _ _ _ _ o o o o _ _ _ _ _ _ _ _ _ _ _
-            ↑ ↓ ↑ ↓                     
-6 _ _ _ _ _ o o o o _ _ _ _ _ _ _ _ _ _ _
-            ↑ ↓ ↑ ↓                     
-5 _ _ o←o←o←o←o o←o←o←o←o _ _ _ _ _ _ _ _
-      ↓     ↑     ↓     ↑               
-4 _ _ o _ _ o _ _ o _ _ o _ _ _ _ _ _ _ _
-      ↓     ↑     ↓     ↑               
-3 _ _ o _ _ o _ _ o _ _ o _ _ _ _ _ _ _ _
-      ↓     ↑     ↓     ↑               
-2 _ _ o _ _ o _ _ o _ _ o _ _ _ _ _ _ _ _
-      ↓     ↑     ↓     ↑               
-1 _ _ o _ _ o _ _ o _ _ o _ _ _ _ _ _ _ _
-      ↓     ↑     ↓     ↑               
-0 _ _ o _ _ o _ _ o _ _ o _ _ _ _ _ _ _ _
-      ↓     ↑     ↓     ↑               
-9 _ _ o _ _ o _ _ o _ _ o _ _ _ _ _ _ _ _
-      ↓     ↑     ↓     ↑               
-8 _ _ o _ _ o _ _ o _ _ o _ _ _ _ _ _ _ _
-      ↓     ↑     ↓     ↑               
-7 _ _ o _ _ o _ _ o _ _ o _ _ _ _ _ _ _ _
-      ↓     ↑     ↓     ↑               
-6 _ _ o→o→o→o _ _ o→o→o→o→o→o _ _ _ _ _ _
-      ↓ ↑ ↓ ↑     ↓ ↑ ↓ ↑   ↓           
-5 _ o←o←o←o←o←o←o←o←o←o←o←o←o←o _ _ _ _ _
-    ↓                     ↑ ↓ ↑         
-4 _ o→o→o→o→o→o→o→o→o→o→o→o→o o _ _ _ _ _
-                            ↓ ↑         
-3 _ _ _ _ _ _ _ _ _ _ _ _ _ o o _ _ _ _ _
-                            ↓ ↑         
-2 _ _ _ _ _ _ _ _ _ _ _ _ _ o o _ _ _ _ _
-                            ↓ ↑         
-1 _ _ _ _ _ _ _ _ _ _ _ _ _ o o _ _ _ _ _
-                            ↓ ↑         
-0 _ _ _ _ _ _ _ _ _ _ _ _ _ o→o _ _ _ _ _
-
-
+0 _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
 */
 
 interface IGraph
@@ -153,44 +149,35 @@ class Graph : IGraph
     /// 코드마켓의 컨텐츠 로직은 이 함수 안에만 존재해야한다.
     /// IGraph, INode에는 컨텐츠 로직이 들어있지 않은 순수 graph객체여야한다.
     /// </summary>
-    public static IGraph Create()
+    public static IGraph Create(int width, int height)
     {
-        var width = store.GetWidth();
-        var height = store.GetHeight();
-
         var graph = new Graph(width, height);
 
+        #region Connection
         // 계산대 앞 통로
-        graph.nodes[1, 4].CanGotoRight();
-        graph.nodes[2, 4].CanGotoRight();
-        graph.nodes[3, 4].CanGotoRight();
-        graph.nodes[4, 4].CanGotoRight();
-        graph.nodes[5, 4].CanGotoRight();
-        graph.nodes[6, 4].CanGotoRight();
-        graph.nodes[7, 4].CanGotoRight();
-        graph.nodes[8, 4].CanGotoRight();
-        graph.nodes[9, 4].CanGotoRight();
-        graph.nodes[10, 4].CanGotoRight();
-        graph.nodes[11, 4].CanGotoRight();
-        graph.nodes[12, 4].CanGotoRight();
-        graph.nodes[12, 4].CanGotoUp();
-        graph.nodes[13, 5].CanGotoLeft();
-        graph.nodes[12, 5].CanGotoLeft();
-        graph.nodes[11, 5].CanGotoLeft();
-        graph.nodes[10, 5].CanGotoLeft();
-        graph.nodes[9, 5].CanGotoLeft();
-        graph.nodes[8, 5].CanGotoLeft();
-        graph.nodes[7, 5].CanGotoLeft();
-        graph.nodes[6, 5].CanGotoLeft();
-        graph.nodes[5, 5].CanGotoLeft();
-        graph.nodes[4, 5].CanGotoLeft();
-        graph.nodes[3, 5].CanGotoLeft();
-        graph.nodes[2, 5].CanGotoLeft();
-        graph.nodes[1, 5].CanGotoDown();
+        graph.nodes[2, 2].CanGotoRight();
+        graph.nodes[3, 2].CanGotoRight();
+        graph.nodes[4, 2].CanGotoRight();
+        graph.nodes[5, 2].CanGotoRight();
+        graph.nodes[6, 2].CanGotoRight();
+        graph.nodes[7, 2].CanGotoRight();
+        graph.nodes[8, 2].CanGotoRight();
+        graph.nodes[9, 2].CanGotoRight();
+        graph.nodes[9, 2].CanGotoUp();
+        graph.nodes[10, 2].CanGotoRight();
+        graph.nodes[11, 2].CanGotoUp();
+        graph.nodes[11, 3].CanGotoLeft();
+        graph.nodes[10, 3].CanGotoLeft();
+        graph.nodes[9, 3].CanGotoLeft();
+        graph.nodes[8, 3].CanGotoLeft();
+        graph.nodes[7, 3].CanGotoLeft();
+        graph.nodes[6, 3].CanGotoLeft();
+        graph.nodes[5, 3].CanGotoLeft();
+        graph.nodes[4, 3].CanGotoLeft();
+        graph.nodes[3, 3].CanGotoLeft();
+        graph.nodes[2, 3].CanGotoDown();
 
         // 왼쪽 진열대 통로
-        graph.nodes[2, 15].CanGotoDown();
-        graph.nodes[2, 14].CanGotoDown();
         graph.nodes[2, 13].CanGotoDown();
         graph.nodes[2, 12].CanGotoDown();
         graph.nodes[2, 11].CanGotoDown();
@@ -198,9 +185,13 @@ class Graph : IGraph
         graph.nodes[2, 9].CanGotoDown();
         graph.nodes[2, 8].CanGotoDown();
         graph.nodes[2, 7].CanGotoDown();
-        graph.nodes[2, 6].CanGotoRight();
-        graph.nodes[3, 6].CanGotoRight();
-        graph.nodes[4, 6].CanGotoRight();
+        graph.nodes[2, 6].CanGotoDown();
+        graph.nodes[2, 5].CanGotoDown();
+        graph.nodes[2, 4].CanGotoRight();
+        graph.nodes[3, 4].CanGotoRight();
+        graph.nodes[4, 4].CanGotoRight();
+        graph.nodes[5, 4].CanGotoUp();
+        graph.nodes[5, 5].CanGotoUp();
         graph.nodes[5, 6].CanGotoUp();
         graph.nodes[5, 7].CanGotoUp();
         graph.nodes[5, 8].CanGotoUp();
@@ -208,19 +199,13 @@ class Graph : IGraph
         graph.nodes[5, 10].CanGotoUp();
         graph.nodes[5, 11].CanGotoUp();
         graph.nodes[5, 12].CanGotoUp();
-        graph.nodes[5, 13].CanGotoUp();
-        graph.nodes[5, 14].CanGotoUp();
-        graph.nodes[5, 15].CanGotoLeft();
-        graph.nodes[4, 15].CanGotoLeft();
-        graph.nodes[3, 15].CanGotoLeft();
-        graph.nodes[2, 6].CanGotoDown();
-        graph.nodes[3, 5].CanGotoUp();
-        graph.nodes[4, 6].CanGotoDown();
-        graph.nodes[5, 5].CanGotoUp();
+        graph.nodes[5, 13].CanGotoLeft();
+        graph.nodes[4, 13].CanGotoLeft();
+        graph.nodes[3, 13].CanGotoLeft();
+        graph.nodes[2, 4].CanGotoDown();
+        graph.nodes[5, 3].CanGotoUp();
 
         // 오른쪽 진열대 통로
-        graph.nodes[8, 15].CanGotoDown();
-        graph.nodes[8, 14].CanGotoDown();
         graph.nodes[8, 13].CanGotoDown();
         graph.nodes[8, 12].CanGotoDown();
         graph.nodes[8, 11].CanGotoDown();
@@ -228,9 +213,13 @@ class Graph : IGraph
         graph.nodes[8, 9].CanGotoDown();
         graph.nodes[8, 8].CanGotoDown();
         graph.nodes[8, 7].CanGotoDown();
-        graph.nodes[8, 6].CanGotoRight();
-        graph.nodes[9, 6].CanGotoRight();
-        graph.nodes[10, 6].CanGotoRight();
+        graph.nodes[8, 6].CanGotoDown();
+        graph.nodes[8, 5].CanGotoDown();
+        graph.nodes[8, 4].CanGotoRight();
+        graph.nodes[9, 4].CanGotoRight();
+        graph.nodes[10, 4].CanGotoRight();
+        graph.nodes[11, 4].CanGotoUp();
+        graph.nodes[11, 5].CanGotoUp();
         graph.nodes[11, 6].CanGotoUp();
         graph.nodes[11, 7].CanGotoUp();
         graph.nodes[11, 8].CanGotoUp();
@@ -238,50 +227,38 @@ class Graph : IGraph
         graph.nodes[11, 10].CanGotoUp();
         graph.nodes[11, 11].CanGotoUp();
         graph.nodes[11, 12].CanGotoUp();
-        graph.nodes[11, 13].CanGotoUp();
-        graph.nodes[11, 14].CanGotoUp();
-        graph.nodes[11, 15].CanGotoLeft();
-        graph.nodes[10, 15].CanGotoLeft();
-        graph.nodes[9, 15].CanGotoLeft();
-        graph.nodes[8, 6].CanGotoDown();
-        graph.nodes[9, 5].CanGotoUp();
-        graph.nodes[10, 6].CanGotoDown();
-        graph.nodes[11, 5].CanGotoUp();
+        graph.nodes[11, 13].CanGotoLeft();
+        graph.nodes[10, 13].CanGotoLeft();
+        graph.nodes[9, 13].CanGotoLeft();
+        graph.nodes[8, 4].CanGotoDown();
+        graph.nodes[11, 3].CanGotoUp();
 
-        // 차고 통로
-        graph.nodes[5, 15].CanGotoUp();
-        graph.nodes[5, 16].CanGotoUp();
-        graph.nodes[5, 17].CanGotoUp();
-        graph.nodes[5, 18].CanGotoRight();
+        // 차고 양방향 통로
+        graph.nodes[5, 13].CanGotoRight();
+        graph.nodes[6, 13].CanGotoLeft();
+        graph.nodes[6, 13].CanGotoUp();
+        graph.nodes[6, 14].CanGotoUp();
+        graph.nodes[6, 15].CanGotoUp();
+        graph.nodes[6, 16].CanGotoUp();
+        graph.nodes[6, 17].CanGotoUp();
         graph.nodes[6, 18].CanGotoDown();
         graph.nodes[6, 17].CanGotoDown();
         graph.nodes[6, 16].CanGotoDown();
-        graph.nodes[6, 15].CanGotoLeft();
-        graph.nodes[8, 15].CanGotoLeft();
+        graph.nodes[6, 15].CanGotoDown();
+        graph.nodes[6, 14].CanGotoDown();
+        graph.nodes[8, 13].CanGotoLeft();
+        graph.nodes[7, 13].CanGotoRight();
+        graph.nodes[7, 13].CanGotoUp();
+        graph.nodes[7, 14].CanGotoUp();
         graph.nodes[7, 15].CanGotoUp();
         graph.nodes[7, 16].CanGotoUp();
         graph.nodes[7, 17].CanGotoUp();
-        graph.nodes[7, 18].CanGotoRight();
-        graph.nodes[8, 18].CanGotoDown();
-        graph.nodes[8, 17].CanGotoDown();
-        graph.nodes[8, 16].CanGotoDown();
-
-        // 오른쪽 우회 통로
-        graph.nodes[11, 6].CanGotoRight();
-        graph.nodes[12, 6].CanGotoRight();
-        graph.nodes[13, 6].CanGotoDown();
-        graph.nodes[13, 5].CanGotoDown();
-        graph.nodes[13, 4].CanGotoDown();
-        graph.nodes[13, 3].CanGotoDown();
-        graph.nodes[13, 2].CanGotoDown();
-        graph.nodes[13, 1].CanGotoDown();
-        graph.nodes[13, 0].CanGotoRight();
-        graph.nodes[14, 0].CanGotoUp();
-        graph.nodes[14, 1].CanGotoUp();
-        graph.nodes[14, 2].CanGotoUp();
-        graph.nodes[14, 3].CanGotoUp();
-        graph.nodes[14, 4].CanGotoUp();
-        graph.nodes[14, 5].CanGotoLeft();
+        graph.nodes[7, 18].CanGotoDown();
+        graph.nodes[7, 17].CanGotoDown();
+        graph.nodes[7, 16].CanGotoDown();
+        graph.nodes[7, 15].CanGotoDown();
+        graph.nodes[7, 14].CanGotoDown();
+        #endregion
 
         return graph;
     }
