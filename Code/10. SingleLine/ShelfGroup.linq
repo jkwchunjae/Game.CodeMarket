@@ -66,7 +66,7 @@ class ShelfGroup
         Index = index;
         _shelfs = shelfs;
         
-        WalkDirection = index == 0 || index == 2 ? Direction.Down : Direction.Up;
+        WalkDirection = index == 0 || index == 2 ? Direction.Up : Direction.Down;
 
         MyCell[] pickupCells = shelfs.SelectMany(s => s.Pickup.Select(p => p.Position)).ToArray();
 

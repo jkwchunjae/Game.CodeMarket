@@ -48,17 +48,16 @@ class ServingRobot : RobotBase
             if (totalOrderProducts.Any())
             {
                 // 선반에 가서 다 담는다. (역순으로 간다)
-                foreach (var groupIndex in _myShelfGroups.Reverse())
+                foreach (var groupIndex in _myShelfGroups)
                 {
                     PickFromShelf(groupIndex, totalOrderProducts);
                 }
-                robot.Move(Direction.Down);
 
                 // 3. 가방에 담아서 보낸다.
-                foreach (var registerCell in _map.Registers)
-                {
-                    MoveAndPutInBag(registerCell);
-                }
+                //foreach (var registerCell in _map.Registers)
+                //{
+                //    MoveAndPutInBag(registerCell);
+                //}
             }
         }
     }
@@ -114,9 +113,6 @@ class ServingRobot : RobotBase
         
         foreach (var shelfGroupIndex in _myShelfGroups)
         {
-            if (shelfGroupIndex == 3)
-                continue; // 3: 명품관. 4: 크리스마스 트리
-
             var shelfGroup = _map.GetShelfGroup(shelfGroupIndex);
             var topShelfProducts = new List<Product>(); // 앞쪽 배치된 상품 기록. 3, 4 번째에서 중복 담기를 막기 위해.
 
@@ -150,6 +146,11 @@ class ServingRobot : RobotBase
                     }
                 }
             }
+        }
+        
+        if (store.GetSeason() == Season.Winter)
+        {
+            newProducts[Product.Tree] = 6;
         }
 
         return newProducts;
