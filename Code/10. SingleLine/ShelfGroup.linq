@@ -46,6 +46,8 @@ class ShelfGroup
     public ShelfData[] Shelfs => _shelfs;
     private readonly ShelfData[] _leftShelfs;
     private readonly ShelfData[] _rightShelfs;
+    private readonly ShelfData[] _bottomShelfs;
+    private readonly ShelfData[] _secondShelfs;
     private readonly MyCell[] _walkway;
     private readonly Dictionary<int /* y */, ShelfData[]> _shelfsByY;
 
@@ -90,6 +92,8 @@ class ShelfGroup
         var leftShelfX = shelfs.Min(shelf => shelf.Positions[0].X);
         _leftShelfs = shelfs.Where(shelf => shelf.Positions[0].X == leftShelfX).ToArray();
         _rightShelfs = shelfs.Where(shelf => shelf.Positions[0].X != leftShelfX).ToArray();
+        _bottomShelfs = CalcMostBottomShelfs();
+        _secondShelfs = CalcSecondBottomShelfs();
     }
     
     private MyCell[] CalcWalkway(MyCell enter, MyCell exit)
@@ -111,75 +115,37 @@ class ShelfGroup
         }
         
     }
-    
+
     #region Get BottomShelfs: 서빙 로봇 접근을 위해 하단 선반을 반환한다.
+    // 아래 2개 선반
+    public ShelfData[] CalcMostBottomShelfs()
+    {
+        _shelfsByY.TryGetValue(Bottom.Y + 0, out var bottomShelfs);
+        _shelfsByY.TryGetValue(Bottom.Y + 1, out var secondShelfs);
+
+        return (bottomShelfs ?? [])
+            .Concat(secondShelfs ?? [])
+            .ToArray();
+    }
+    // 3-4 행 선반
+    public ShelfData[] CalcSecondBottomShelfs()
+    {
+        _shelfsByY.TryGetValue(Bottom.Y + 2, out var thirdShelfs);
+        _shelfsByY.TryGetValue(Bottom.Y + 3, out var fourthShelfs);
+
+        return (thirdShelfs ?? [])
+            .Concat(fourthShelfs ?? [])
+            .ToArray();
+    }
     // 아래 2개 선반
     public ShelfData[] MostBottomShelfs()
     {
-        List<ShelfData> result = new();
-        // left
-        var leftX = Bottom.X - 1;
-        for (var y = Bottom.Y; y <= Bottom.Y + 1; y++)
-        {
-            if (!_shelfsByY.ContainsKey(y))
-                continue;
-            foreach (var shelf in _shelfsByY[y])
-            {
-                result.Add(shelf);
-                if (shelf.Size == 2)
-                    y++;
-            }
-        }
-        // right
-        var rightX = Bottom.X + 1;
-        for (var y = Bottom.Y; y <= Bottom.Y + 1; y++)
-        {
-            if (!_shelfsByY.ContainsKey(y))
-                continue;
-            foreach (var shelf in _shelfsByY[y])
-            {
-                result.Add(shelf);
-                if (shelf.Size == 2)
-                    y++;
-            }
-        }
-        
-        return result.ToArray();
+        return _bottomShelfs;
     }
     // 3-4 행 선반
     public ShelfData[] SecondBottomShelfs()
     {
-        List<ShelfData> result = new();
-        // left
-        var leftX = Bottom.X - 1;
-        for (var y = Bottom.Y; y <= Bottom.Y + 3; y++)
-        {
-            if (!_shelfsByY.ContainsKey(y))
-                continue;
-            foreach (var shelf in _shelfsByY[y])
-            {
-                if (y >= Bottom.Y + 2)
-                    result.Add(shelf);
-                if (shelf.Size == 2)
-                    y++;
-            }
-        }
-        // right
-        var rightX = Bottom.X + 1;
-        for (var y = Bottom.Y; y <= Bottom.Y + 3; y++)
-        {
-            if (!_shelfsByY.ContainsKey(y))
-                continue;
-            foreach (var shelf in _shelfsByY[y])
-            {
-                if (y >= Bottom.Y + 2)
-                    result.Add(shelf);
-                if (shelf.Size == 2)
-                    y++;
-            }
-        }
-
-        return result.ToArray();
+        return _secondShelfs;
     }
     #endregion
 

@@ -114,36 +114,27 @@ class ServingRobot : RobotBase
         foreach (var shelfGroupIndex in _myShelfGroups)
         {
             var shelfGroup = _map.GetShelfGroup(shelfGroupIndex);
-            var topShelfProducts = new List<Product>(); // 앞쪽 배치된 상품 기록. 3, 4 번째에서 중복 담기를 막기 위해.
 
             foreach (var shelf in shelfGroup.MostBottomShelfs())
             {
-                if (topShelfProducts.Contains(shelf.Product) == false)
+                if (shelf.Product.GetSeason() == null)
                 {
-                    if (shelf.Product.GetSeason() == null)
-                    {
-                        newProducts[shelf.Product] = newProducts.TryGetValue(shelf.Product, out var count) ? (count > 5 ? count : 5) : 5;
-                    }
-                    else if (shelf.Product.IsInSeason())
-                    {
-                        newProducts[shelf.Product] = newProducts.TryGetValue(shelf.Product, out var count) ? count + 3 : 3;
-                    }
-                    topShelfProducts.Add(shelf.Product);
+                    newProducts[shelf.Product] = newProducts.TryGetValue(shelf.Product, out var count) ? (count > 5 ? count : 5) : 5;
+                }
+                else if (shelf.Product.IsInSeason())
+                {
+                    newProducts[shelf.Product] = newProducts.TryGetValue(shelf.Product, out var count) ? count + 3 : 3;
                 }
             }
             foreach (var shelf in shelfGroup.SecondBottomShelfs())
             {
-                if (topShelfProducts.Contains(shelf.Product) == false)
+                if (shelf.Product.GetSeason() == null)
                 {
-                    if (shelf.Product.GetSeason() == null)
-                    {
-                        newProducts[shelf.Product] = newProducts.TryGetValue(shelf.Product, out var count) ? (count > 3 ? count : 3) : 3;
-                    }
-                    else if (shelf.Product.IsInSeason())
-                    {
-                        newProducts[shelf.Product] = newProducts.TryGetValue(shelf.Product, out var count) ? count + 3 : 3;
-                        topShelfProducts.Add(shelf.Product);
-                    }
+                    newProducts[shelf.Product] = newProducts.TryGetValue(shelf.Product, out var count) ? (count > 3 ? count : 3) : 3;
+                }
+                else if (shelf.Product.IsInSeason())
+                {
+                    newProducts[shelf.Product] = newProducts.TryGetValue(shelf.Product, out var count) ? count + 3 : 3;
                 }
             }
         }
