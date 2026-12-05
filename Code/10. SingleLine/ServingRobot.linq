@@ -117,7 +117,11 @@ class ServingRobot : RobotBase
 
             foreach (var shelf in shelfGroup.MostBottomShelfs())
             {
-                if (shelf.Product.GetSeason() == null)
+                if (shelf.Product.IsElite() || shelf.Product.IsPremium())
+                {
+                    // nothing
+                }
+                else if (shelf.Product.GetSeason() == null)
                 {
                     newProducts[shelf.Product] = newProducts.TryGetValue(shelf.Product, out var count) ? (count > 5 ? count : 5) : 5;
                 }
@@ -128,7 +132,11 @@ class ServingRobot : RobotBase
             }
             foreach (var shelf in shelfGroup.SecondBottomShelfs())
             {
-                if (shelf.Product.GetSeason() == null)
+                if (shelf.Product.IsElite() || shelf.Product.IsPremium())
+                {
+                    // nothing
+                }
+                else if (shelf.Product.GetSeason() == null)
                 {
                     newProducts[shelf.Product] = newProducts.TryGetValue(shelf.Product, out var count) ? (count > 3 ? count : 3) : 3;
                 }

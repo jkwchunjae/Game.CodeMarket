@@ -94,9 +94,12 @@ class DeliveryRobot : RobotBase
         robot.GetList().Clear();
         foreach (var shelf in _shelfs)
         {
-            // 한 상품당 최대 3개만 신청하자. (한 상품이 너무 독점하지 않도록 방지)
-            //var deliveryCount = Math.Min(5, shelfOrder.Capacity - shelfOrder.Stock);
             var deliveryCount = shelf.EmptyCount;
+            if (shelf.Product.GetSeason() != null && shelf.Product.IsInSeason())
+            {
+                // 시즌 상품은 용량 만큼 주문한다.
+                deliveryCount = shelf.Capacity;
+            }
             if (robot.Has(shelf.Product))
             {
                 // 내가 들고있는건 주문할 필요 없다.
@@ -170,7 +173,7 @@ class DeliveryRobot : RobotBase
         var emptyCounts = _myShelfGroups
             .SelectMany(x => x.EmptyCountAll())
             .GroupBy(x => x.Key)
-            .ToDictionary(x => x.Key, x => x.Sum(e => e.Value));
+            .ToDictionary(x => x.Key, x => x.Sum(e => e.Value) + (x.Key.GetSeason() != null && x.Key.IsInSeason() ? 3 : 0));
         
         foreach (var (product, deliveryCount) in deliveryCounts)
         {
@@ -192,7 +195,7 @@ class DeliveryRobot : RobotBase
                 }
             }
         }
-        
+
         return robot.GetLoad() > 0;
     }
     #endregion
