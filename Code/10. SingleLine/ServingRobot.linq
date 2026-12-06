@@ -80,45 +80,31 @@ class ServingRobot : RobotBase
     /// <summary>고객의 주문을 받는다. 내 손에 있는 건 먼저 지급한다. 지급하고도 남은것을 반환한다.</summary>
     Dictionary<Product, int> MoveAndTakeOrder(MyCell registerCell)
     {
-        while (true)
+        var orderProducts = new Dictionary<Product, int>();
+        GotoCasher(registerCell);
+        var order = TakeOrder();
+        while (order == null)
         {
-            var orderProducts = new Dictionary<Product, int>();
-            GotoCasher(registerCell);
-            var order = TakeOrder();
-            while (order == null)
-            {
-                // 주문받기 성공할 때 까지 계속 고객을 기다린다.
-                order = TakeOrder();
-            }
-            if (order != null)
-            {
-                GotoFrontOfBag(registerCell);
-                PutInBag(order);
-                foreach (var item in order.GetProducts())
-                {
-                    if (_myProducts.Contains(item))
-                    {
-                        var remainCount = order.GetRemaining(item);
-                        if (remainCount > 0)
-                        {
-                            orderProducts[item] = remainCount + (orderProducts.TryGetValue(item, out var count) ? count : 0);
-                        }
-                    }
-                }
-                if (order.IsDone() && robot.CanMove(Direction.Left))
-                {
-                    if (robot.Move(Direction.Left))
-                    {
-                        continue;
-                    }
-                }
-                else
-                {
-                    return orderProducts;
-                }
-            }
-            return orderProducts;
+            // 주문받기 성공할 때 까지 계속 고객을 기다린다.
+            order = TakeOrder();
         }
+        if (order != null)
+        {
+            GotoFrontOfBag(registerCell);
+            PutInBag(order);
+            foreach (var item in order.GetProducts())
+            {
+                if (_myProducts.Contains(item))
+                {
+                    var remainCount = order.GetRemaining(item);
+                    if (remainCount > 0)
+                    {
+                        orderProducts[item] = remainCount + (orderProducts.TryGetValue(item, out var count) ? count : 0);
+                    }
+                }
+            }
+        }
+        return orderProducts;
     }
     /// <summary>주문 받은 것 보다 더 들고 있어보자. 첫 줄 5개씩, 두번째 줄 3개씩</summary>
     Dictionary<Product, int> AddMoreProduct(Dictionary<Product, int> totalOrders)
