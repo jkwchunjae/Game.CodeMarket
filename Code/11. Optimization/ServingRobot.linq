@@ -69,10 +69,10 @@ class ServingRobot : RobotBase
         foreach (var register in _map.Registers)
         {
             var currentOrderProducts = MoveAndTakeOrder(register);
-            foreach (var (product, count) in currentOrderProducts)
-            {
-                totalOrderProducts[product] = totalOrderProducts.TryGetValue(product, out var totalCount) ? totalCount + count : count;
-            }
+            //foreach (var (product, count) in currentOrderProducts)
+            //{
+            //    totalOrderProducts[product] = totalOrderProducts.TryGetValue(product, out var totalCount) ? totalCount + count : count;
+            //}
         }
         foreach (var pick in _pickConfig)
         {
@@ -89,6 +89,11 @@ class ServingRobot : RobotBase
         var orderProducts = new Dictionary<Product, int>();
         GotoCasher(registerCell);
         var order = TakeOrder();
+        //if (order == null)
+        //{
+        //    // 고객이 없으면 일단 지나가보자.
+        //    return orderProducts;
+        //}
         while (order == null)
         {
             // 주문받기 성공할 때 까지 계속 고객을 기다린다.
