@@ -185,6 +185,12 @@ class ShelfGroup
     {
         return _shelfs.Where(s => s.Product == product).Sum(s => s.EmptyCount);
     }
+    public Dictionary<Product, int> StockAll()
+    {
+        return _shelfs
+            .GroupBy(x => x.Product)
+            .ToDictionary(x => x.Key, x => x.Sum(e => e.Stock));
+    }
     public int Stock(Product product)
     {
         return _shelfs.Where(s => s.Product == product).Sum(s => s.Stock);

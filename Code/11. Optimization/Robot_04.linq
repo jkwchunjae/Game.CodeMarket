@@ -14,8 +14,40 @@ var pathManager = new PathManager();
 
 var init = new DeliveryRobotInit
 {
-    MyShelfGroups = [0, 1],
-    GarageX = 6,
+    MyProducts =
+    [
+        // common
+        Product.Tomato,
+        Product.Bread,
+        Product.Milk,
+        Product.Cigarettes,
+        
+        // premium
+        Product.Truffle,
+        Product.Steak,
+        Product.Whisky,
+        
+        // spring
+        Product.Fertilizer,
+        Product.Eastercake,
+        Product.Tulips,
+        
+        // summer
+        Product.Watermelon,
+        Product.Strawberry,
+        Product.Icecream,
+        
+        // autumn
+        Product.Jam,
+        Product.Mask,
+        Product.Honey,
+        
+        // winter
+        Product.Tangerine,
+        Product.Fireworks,
+        Product.Tree,
+    ],
+    GarageX = 5,
 };
 
 var deliveryRobot = new DeliveryRobot(init, staticData, storeMap, pathManager);
