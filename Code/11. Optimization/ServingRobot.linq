@@ -10,15 +10,18 @@
 #load "./StaticData"
 #load "./RobotBase"
 
+/// <summary>선반에서 최소 min만큼, 최대 max만큼 집는다.</summary>
+record PickConfig(Product Product, int Min, int Max);
 class ServingRobotInit
 {
-    public int[] MyShelfGroups { get; set; }
+    public PickConfig[] PickConfig { get; set; }
 }
 
 class ServingRobot : RobotBase
 {
     private readonly int[] _myShelfGroups;
     private readonly HashSet<Product> _myProducts;
+    private readonly PickConfig[] _pickConfig;
 
     // 주문 중에서 내가 선반에 가서 담아야 하는 상품 수
     //private readonly Dictionary<Product, int> _remainProducts = new Dictionary<Product, int>();
@@ -26,12 +29,8 @@ class ServingRobot : RobotBase
     public ServingRobot(ServingRobotInit init, IStoreMap map, IPathManager pathManager)
         : base(map, pathManager)
     {
-        _myShelfGroups = init.MyShelfGroups;
-        _myProducts = init.MyShelfGroups
-            .SelectMany(index => map.GetShelfGroup(index).TargetProducts)
-            .ToHashSet();
-
-        Console.Error.WriteLine($"MyProduct: {string.Join(", ", _myProducts)}");
+        _myShelfGroups = [0];
+        _myProducts = init.PickConfig.Select(x => x.Product).ToHashSet();
     }
     /// <summary>MainLoop</summary>
     public void Run()
@@ -74,8 +73,14 @@ class ServingRobot : RobotBase
                 totalOrderProducts[product] = totalOrderProducts.TryGetValue(product, out var totalCount) ? totalCount + count : count;
             }
         }
-        var newOrders = AddMoreProduct(totalOrderProducts);
-        return newOrders;
+        foreach (var pick in _pickConfig)
+        {
+            if (pick.Product.IsInSeason() && pick.Min > 0)
+            {
+                totalOrderProducts[pick.Product] = totalOrderProducts.TryGetValue(pick.Product, out var count) ? Math.Max(count, pick.Min) : pick.Min;
+            }
+        }
+        return totalOrderProducts;
     }
     /// <summary>고객의 주문을 받는다. 내 손에 있는 건 먼저 지급한다. 지급하고도 남은것을 반환한다.</summary>
     Dictionary<Product, int> MoveAndTakeOrder(MyCell registerCell)
@@ -105,54 +110,6 @@ class ServingRobot : RobotBase
             }
         }
         return orderProducts;
-    }
-    /// <summary>주문 받은 것 보다 더 들고 있어보자. 첫 줄 5개씩, 두번째 줄 3개씩</summary>
-    Dictionary<Product, int> AddMoreProduct(Dictionary<Product, int> totalOrders)
-    {
-        Dictionary<Product, int> newProducts = new Dictionary<Product, int>(totalOrders);
-        
-        foreach (var shelfGroupIndex in _myShelfGroups)
-        {
-            var shelfGroup = _map.GetShelfGroup(shelfGroupIndex);
-
-            foreach (var shelf in shelfGroup.MostBottomShelfs())
-            {
-                if (shelf.Product.IsElite() || shelf.Product.IsPremium())
-                {
-                    // nothing
-                }
-                else if (shelf.Product.GetSeason() == null)
-                {
-                    newProducts[shelf.Product] = newProducts.TryGetValue(shelf.Product, out var count) ? (count > 5 ? count : 5) : 5;
-                }
-                else if (shelf.Product.IsInSeason())
-                {
-                    newProducts[shelf.Product] = newProducts.TryGetValue(shelf.Product, out var count) ? count + 3 : 3;
-                }
-            }
-            foreach (var shelf in shelfGroup.SecondBottomShelfs())
-            {
-                if (shelf.Product.IsElite() || shelf.Product.IsPremium())
-                {
-                    // nothing
-                }
-                else if (shelf.Product.GetSeason() == null)
-                {
-                    newProducts[shelf.Product] = newProducts.TryGetValue(shelf.Product, out var count) ? (count > 3 ? count : 3) : 3;
-                }
-                else if (shelf.Product.IsInSeason())
-                {
-                    newProducts[shelf.Product] = newProducts.TryGetValue(shelf.Product, out var count) ? count + 3 : 3;
-                }
-            }
-        }
-        
-        if (store.GetSeason() == Season.Winter)
-        {
-            newProducts[Product.Tree] = 6;
-        }
-
-        return newProducts;
     }
     #endregion
     
