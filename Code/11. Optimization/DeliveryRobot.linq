@@ -13,7 +13,7 @@
 class DeliveryRobotInit
 {
     public Product[] MyProducts { get; set; }
-    public int GarageX { get; set; }
+    public int GarageY { get; set; }
 }
 class DeliveryRobot : RobotBase
 {
@@ -23,9 +23,9 @@ class DeliveryRobot : RobotBase
     private readonly Product[] _myProducts;
 
     /// <summary>차고 오른쪽에서 물건을 집었나? 왼쪽 유저가 물건을 집을 때 까지 기다려야한다.</summary>
-    private bool RightUser = false;
+    private bool TopRobot = false;
     /// <summary></summary>
-    private bool LeftUser => !RightUser;
+    private bool BottomRobot => !TopRobot;
     
     private int _deliveredCount = 0;
     private int _pickCount = 0;
@@ -33,10 +33,10 @@ class DeliveryRobot : RobotBase
     public DeliveryRobot(DeliveryRobotInit init, IStaticData staticData, IStoreMap map, IPathManager pathManager)
         : base(map, pathManager)
     {
-        _myShelfGroups = new [] { 0 }
+        _myShelfGroups = new [] { 0, 1 }
             .Select(index => map.GetShelfGroup(index))
             .ToArray();
-        _garageCell = new MyCell(init.GarageX, store.GetGarageY());
+        _garageCell = new MyCell(store.GetGarageX(), init.GarageY);
         _myProducts = init.MyProducts;
         _shelfs = map.GetAllShelfGroup(0)
             .SelectMany(group => group.Shelfs)
@@ -50,16 +50,31 @@ class DeliveryRobot : RobotBase
         while (true)
         {
             // 배송 요청
-            CallDelivery();
-            // 차고 앞으로 이동
-            GotoGarage();
-            // 하차
-            if (PickFromTruck())
+            if (CallDelivery())
             {
-                // 오른쪽 유저라면 왼쪽 유저를 기다려야한다.
-                WaitLeftRobot();
-                // 선반에 넣는다.
-                PutToShelf();
+                // 차고 앞으로 이동
+                GotoGarage();
+                // 하차
+                if (PickFromTruck())
+                {
+                    // 위쪽 유저라면 아랫쪽 유저를 기다려야한다.
+                    WaitBottomRobot();
+                    // 선반에 넣는다.
+                    PutToShelf();
+                }
+            }
+            else
+            {
+                GotoGarage();
+                if (store.IsTruckHere() && robot.IsAtTruck())
+                {
+                    if (PickFromTruck())
+                    {
+                        WaitBottomRobot();
+                        PutToShelf();
+                        GotoGarage();
+                    }
+                }
             }
         }
     }
@@ -67,23 +82,23 @@ class DeliveryRobot : RobotBase
     /// <summary>차고 앞으로 간다.</summary>
     private void GotoGarage()
     {
-        if (robot.GetY() == store.GetGarageY() && robot.GetX() == _garageCell.X + 1)
+        if (robot.GetX() == store.GetGarageX() && robot.GetY() == _garageCell.Y + 1)
         {
             // 이미 우측에 위치한 경우. (초기에)
-            RightUser = true;
+            TopRobot = true;
             robot.Turn(store.GetGarageSide());
             return;
         }
 
         Goto(_garageCell);
-        if (robot.CanMove(Direction.Right))
+        if (robot.CanMove(Direction.Up))
         {
-            robot.Move(Direction.Right);
-            RightUser = true;
+            robot.Move(Direction.Up);
+            TopRobot = true;
         }
         else
         {
-            RightUser = false;
+            TopRobot = false;
         }
         robot.Turn(store.GetGarageSide());
     }
@@ -102,13 +117,17 @@ class DeliveryRobot : RobotBase
             return false;
 
         robot.GetList().Clear();
-        foreach (var shelf in _shelfs)
+        foreach (var shelf in _shelfs.OrderBy(s => s.Stock))
         {
             var deliveryCount = shelf.EmptyCount;
             if (shelf.Product.GetSeason() != null && shelf.Product.IsInSeason())
             {
                 // 시즌 상품은 용량 만큼 주문한다.
                 deliveryCount = shelf.Capacity;
+            }
+            if (shelf.Product == Product.Bread)
+            {
+                deliveryCount = 8;
             }
             if (robot.Has(shelf.Product))
             {
@@ -121,18 +140,15 @@ class DeliveryRobot : RobotBase
             if (store.IsTruckAway() == false)
                 return false;
         }
-        // 빵이 주문내역에 있으면 
-        //if (robot.GetList().Count(x => x == Product.Bread) > 0)
-        //{
-        //    AddProductIfPossibleWithCount(Product.Bread, 1);
-        //}
-        //if (store.GetSeason() == Season.Spring)
-        //{
-        //    AddProductIfPossibleWithCount(Product.Fertilizer, 2);
-        //}
         if (robot.GetList().Any() && store.IsTruckAway())
         {
             store.CallDelivery(robot.GetList());
+            Console.Error.WriteLine("CallDelivery");
+            foreach (var (product, count) in robot.GetList().GroupBy(x => x).ToDictionary(x => x.Key, x => x.Count()))
+            {
+                Console.Error.WriteLine($"{product}: {count}");
+            }
+            Console.Error.WriteLine($"Total: {robot.GetList().Count()}");
             return true;
         }
         else
@@ -142,7 +158,7 @@ class DeliveryRobot : RobotBase
     }
     void AddProductIfPossibleWithCount(Product product, int count)
     {
-        for (var i = 0; i < count; i++)
+        for (var i = 0; i < Math.Min(6, count); i++)
         {
             if (product.GetSeason() == null || product.GetSeason() == store.GetSeason())
             {
@@ -175,9 +191,6 @@ class DeliveryRobot : RobotBase
         
         var allProducts = robot.GetDelivery();
         _deliveredCount = allProducts.Count();
-        var deliveryCounts = allProducts
-            .GroupBy(product => product)
-            .ToDictionary(x => x.Key, x => x.Count());
         var myCarried = robot.GetCarried()
             .GroupBy(product => product)
             .ToDictionary(x => x.Key, x => x.Count());
@@ -189,9 +202,13 @@ class DeliveryRobot : RobotBase
             .SelectMany(x => x.EmptyCountAll())
             .GroupBy(x => x.Key)
             .ToDictionary(x => x.Key, x => x.Sum(e => e.Value) + (x.Key.GetSeason() != null && x.Key.IsInSeason() ? 3 : 0))
+            .ToDictionary(x => x.Key, x => x.Value);
+        var deliveryCounts = allProducts
+            .GroupBy(product => product)
+            .ToDictionary(x => x.Key, x => x.Count())
             .OrderBy(x => shelfStocks[x.Key]) // 재고가 없는 순으로 담는다.
             .ToDictionary(x => x.Key, x => x.Value);
-            
+
         _pickCount = 0;
         
         foreach (var (product, deliveryCount) in deliveryCounts)
@@ -214,16 +231,28 @@ class DeliveryRobot : RobotBase
                     {
                         _pickCount += 1;
                     }
+                    else
+                    {
+                        break;
+                    }
                 }
             }
         }
 
+
+        Console.Error.WriteLine("Carried");
+        foreach (var (product, count) in robot.GetCarried().GroupBy(x => x).ToDictionary(x => x.Key, x => x.Count()))
+        {
+            Console.Error.WriteLine($"{product}: {count}");
+        }
+        Console.Error.WriteLine($"Total: {robot.GetLoad()}");
+
         return robot.GetLoad() > 0;
     }
 
-    private void WaitLeftRobot()
+    private void WaitBottomRobot()
     {
-        if (LeftUser)
+        if (BottomRobot)
             return;
 
         // 트럭이 가져온 물건수, 내가 집은 물건수, 지금 트럭에 남아있는 물건 수를 보면 왼쪽 로봇이 집어갔는지 알 수 있다.
@@ -238,7 +267,7 @@ class DeliveryRobot : RobotBase
             if (_deliveredCount - _pickCount != currentTruckCount)
             {
                 // 다르다! 왼쪽 로봇이 집어갔다!
-                if (robot.CanMove(Direction.Left))
+                if (robot.CanMove(Direction.Down))
                 {
                     // 왼쪽으로 갈 수 있어야 왼쪽 유저가 집어서 떠난 것이다.
                     break;
@@ -246,7 +275,8 @@ class DeliveryRobot : RobotBase
             }
         }
         
-        RightUser = false;
+        TopRobot = false;
+        store.SendTruckAway();
     }
 
     #endregion

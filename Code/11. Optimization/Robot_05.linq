@@ -20,6 +20,7 @@ var init = new DeliveryRobotInit
         Product.Pumpkin,
         Product.Soda,
         Product.Beer,
+        Product.Bread,
         Product.Wine,
         
         // premium
@@ -47,7 +48,7 @@ var init = new DeliveryRobotInit
         Product.Fireworks,
         Product.Tree,
     ],
-    GarageX = 5,
+    GarageY = 11,
 };
 
 var deliveryRobot = new DeliveryRobot(init, staticData, storeMap, pathManager);

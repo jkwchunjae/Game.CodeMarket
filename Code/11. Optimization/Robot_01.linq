@@ -17,18 +17,18 @@ var init = new ServingRobotInit
     PickConfig =
     [
         // common
-        new PickConfig(Product.Pumpkin, 6, 10),
-        //new PickConfig(Product.Soda, 5, 10),
-        //new PickConfig(Product.Beer, 5, 10),
-        //new PickConfig(Product.Wine, 0, 10),
+        new PickConfig(Product.Pumpkin, 5, 10),
+        new PickConfig(Product.Soda, 2, 10),
+        new PickConfig(Product.Beer, 1, 10),
+        new PickConfig(Product.Wine, 1, 10),
         //new PickConfig(Product.Tomato, 5, 10),
         //new PickConfig(Product.Bread, 5, 10),
-        new PickConfig(Product.Milk, 6, 10),
-        new PickConfig(Product.Cigarettes, 6, 10),
+        new PickConfig(Product.Milk, 5, 10),
+        new PickConfig(Product.Cigarettes, 5, 10),
         
         // premium
-        new PickConfig(Product.Lobster, 0, 9),
-        new PickConfig(Product.Cognac, 0, 9),
+        new PickConfig(Product.Lobster, 1, 9),
+        new PickConfig(Product.Cognac, 1, 9),
         
         // spring
         new PickConfig(Product.Fertilizer, 5, 9),

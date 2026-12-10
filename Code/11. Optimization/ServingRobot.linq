@@ -29,8 +29,9 @@ class ServingRobot : RobotBase
     public ServingRobot(ServingRobotInit init, IStoreMap map, IPathManager pathManager)
         : base(map, pathManager)
     {
-        _myShelfGroups = [0];
+        _myShelfGroups = [1, 0];
         _myProducts = init.PickConfig.Select(x => x.Product).ToHashSet();
+        _pickConfig = init.PickConfig;
     }
     /// <summary>MainLoop</summary>
     public void Run()

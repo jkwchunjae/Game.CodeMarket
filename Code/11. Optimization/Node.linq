@@ -16,45 +16,45 @@
 //
 // direction: ←→↔↕↑↓
 /*
-MarketMap.xlsx Sheet1
-  0 1 2 3 4 5 6 7 8 9 0 1 2 3
-8 _ _ _ _ _ _ o o _ _ _ _ _ _
-              ↕ ↕
-7 _ _ _ _ _ _ o o _ _ _ _ _ _
-              ↕ ↕
-6 _ _ _ _ _ _ o o _ _ _ _ _ _
-              ↕ ↕
-5 _ _ _ _ _ _ o o _ _ _ _ _ _
-              ↕ ↕
-4 _ _ _ _ _ _ o o _ _ _ _ _ _
-              ↕ ↕
-3 _ _ _ _ _ _ o o _ _ _ _ _ _
-              ↕ ↕
-2 _ _ _ _ _ _ o o _ _ _ _ _ _
-              ↕ ↕
-1 _ _ _ _ _ _ o o _ _ _ _ _ _
-              ↕ ↕
-0 _ _ _ _ _ _ o o _ _ _ _ _ _
-              ↕ ↕
-9 _ _ o→o→o→o↔o o↔o→o→o→o _ _
-      ↑     ↓     ↑     ↓
-8 _ _ o _ _ o _ _ o _ _ o _ _
-      ↑     ↓     ↑     ↓
-7 _ _ o _ _ o _ _ o _ _ o _ _
-      ↑     ↓     ↑     ↓
-6 _ _ o _ _ o _ _ o _ _ o _ _
-      ↑     ↓     ↑     ↓
-5 _ _ o _ _ o _ _ o _ _ o _ _
-      ↑     ↓     ↑     ↓
-4 _ _ o _ _ o _ _ o _ _ o _ _
-      ↑     ↓     ↑     ↓
-3 _ _ o←o←o←o←o←o←o←o←o←o _ _
-      ↓             ↑
-2 _ _ o→o→o→o→o→o→o→o _ _ _ _
+MarketMap.xlsx Sheet1 (2)
+  0 1 2 3 4 5 6 7 8 9 0
+8 _ _ _ _ _ _ _ _ _ _ _
 
-1 _ _ _ _ _ _ _ _ _ _ _ _ _ _
+7 _ _ _ _ _ _ _ _ _ _ _
 
-0 _ _ _ _ _ _ _ _ _ _ _ _ _ _
+6 _ _ _ _ _ _ _ _ _ _ _
+
+5 _ _ _ _ _ _ _ _ _ _ _
+
+4 _ _ _ _ _ _ _ _ _ _ _
+
+3 _ _ _ _ _ _ _ _ _ _ _
+
+2 g _ _ _ _ _ _ _ _ _ _
+  ↕
+1 g↔o←o←o←o _ _ _ _ _ _
+    ↓     ↑
+0 _ o _ _ o _ _ _ _ _ _
+    ↓     ↑
+9 _ o _ _ o _ _ _ _ _ _
+    ↓     ↑
+8 _ o _ _ o _ _ _ _ _ _
+    ↓     ↑
+7 _ o _ _ o _ _ _ _ _ _
+    ↓     ↑
+6 _ o _ _ o _ _ _ _ _ _
+    ↓     ↑
+5 _ o _ _ o _ _ _ _ _ _
+    ↓     ↑
+4 _ o _ _ o _ _ _ _ _ _
+    ↓     ↑
+3 _ o→o→o→o←o←o _ _ _ _
+    ↓         ↑
+2 _ o→o→o→o→o→o _ _ _ _
+
+1 _ _ _ _ _ _ _ _ _ _ _
+
+0 _ _ _ _ _ _ _ _ _ _ _
 */
 
 interface IGraph
@@ -154,40 +154,30 @@ class Graph : IGraph
         var graph = new Graph(width, height);
 
         #region Connection
-        // 계산대 앞 통로
-        for (var x = 2; x < 9; x++)
-            graph.nodes[x, 2].CanGotoRight();
-        graph.nodes[9, 2].CanGotoUp();
-        for (var x = 11; x > 2; x--)
+        // 진열대 왼쪽 통로 x=1은 y=11에서 y=2까지 내려간다.
+        for (var y = 11; y > 2; y--)
+            graph.nodes[1, y].CanGotoDown();
+        // 진열대 오른쪽 통로 x=4는 y=3에서 y=11까지 올라간다.
+        for (var y = 3; y < 11; y++)
+            graph.nodes[4, y].CanGotoUp();
+        // 진열대 위쪽 y=11은 x=4에서 x=1 방향(왼쪽)으로 이동한다.
+        for (var x = 4; x > 1; x--)
+            graph.nodes[x, 11].CanGotoLeft();
+        // y=3: 왼쪽 통로에서 x=4로 들어가고, 오른쪽 끝(x=6)에서도 x=4로 들어간다.
+        for (var x = 1; x < 4; x++)
+            graph.nodes[x, 3].CanGotoRight();
+        for (var x = 6; x > 4; x--)
             graph.nodes[x, 3].CanGotoLeft();
-        graph.nodes[2, 3].CanGotoDown();
+        // 계산대 앞 통로 y=2는 왼쪽에서 오른쪽으로 이동하고, (6,2)에서 (6,3)으로 올라간다.
+        for (var x = 1; x < 6; x++)
+            graph.nodes[x, 2].CanGotoRight();
+        graph.nodes[6, 2].CanGotoUp();
 
-        // 두 진열대 통로는 y=3에서 올라가 y=9에서 오른쪽으로 돈다.
-        foreach (var left in new[] { 2, 8 })
-        {
-            var right = left + 3;
-            for (var y = 3; y < 9; y++)
-            {
-                graph.nodes[left, y].CanGotoUp();
-                graph.nodes[right, y + 1].CanGotoDown();
-            }
-            for (var x = left; x < right; x++)
-                graph.nodes[x, 9].CanGotoRight();
-        }
-
-        // 차고 양방향 통로
-        graph.nodes[5, 9].CanGotoRight();
-        graph.nodes[6, 9].CanGotoLeft();
-        graph.nodes[8, 9].CanGotoLeft();
-        graph.nodes[7, 9].CanGotoRight();
-        foreach (var x in new[] { 6, 7 })
-        {
-            for (var y = 9; y < 18; y++)
-            {
-                graph.nodes[x, y].CanGotoUp();
-                graph.nodes[x, y + 1].CanGotoDown();
-            }
-        }
+        // 차고 양방향 통로: (0,12), (0,11), (1,11)
+        graph.nodes[0, 11].CanGotoUp();
+        graph.nodes[0, 12].CanGotoDown();
+        graph.nodes[0, 11].CanGotoRight();
+        graph.nodes[1, 11].CanGotoLeft();
         #endregion
 
         return graph;

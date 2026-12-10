@@ -47,7 +47,7 @@ var init = new DeliveryRobotInit
         Product.Fireworks,
         Product.Tree,
     ],
-    GarageX = 5,
+    GarageY = 11,
 };
 
 var deliveryRobot = new DeliveryRobot(init, staticData, storeMap, pathManager);
