@@ -43,3 +43,6 @@
 `PathManager`쪽은 전혀 진행하지 못했다.   
 이번 설계는 여기서 마무리 하고,   
 셀을 그래프 형태로 바꾸는 작업을 다음 설계를 목표로 할 계획.
+
+[(Prev) 06. Money, Season](../06.%20Money,%20Season/README.md)   
+[(Next) 08. Graph](../08.%20Graph/README.md)

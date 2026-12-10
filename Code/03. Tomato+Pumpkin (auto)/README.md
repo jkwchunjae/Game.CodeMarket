@@ -26,3 +26,6 @@
 각 업그레이드 왼쪽 상단 숫자가 있다.   
 내가 그 레벨이 되면 고객은 내가 준비되었는지 확인도 안하고 주문을 날린다.   
 당연히 제품을 제공해 줄 수 없으니 만족도가 깎였다.
+
+[(Prev) 02. Tomato+Pumpkin](../02.%20Tomato+Pumpkin/README.md)   
+[(Next) 04. Bread+Soda](../04.%20Bread+Soda/README.md)

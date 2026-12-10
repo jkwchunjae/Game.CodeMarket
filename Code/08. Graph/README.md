@@ -100,3 +100,6 @@ class TestStore : Store
 
 문득 든 생각인데, 손님이 주문할 물건을 미리 들고 있었다면 빠르게 처리할 수 있을 것 같다.   
 일단 물건을 들고 손님을 맞이면 어떨까하는 생각이 들었다.
+
+[(Prev) 07. Refactoring 1](../07.%20Refactoring%201/README.md)   
+[(Next) 09. ChristmasTree](../09.%20ChristmasTree/README.md)

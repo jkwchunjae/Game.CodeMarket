@@ -66,3 +66,6 @@ record ShelfData(ProductData ProductData, MyCell[] Positions, PickupData[] Picku
 ## Rank 17 !
 
 ![alt text](image-2.png)
+
+[(Prev) 08. Graph](../08.%20Graph/README.md)   
+[(Next) 10. SingleLine](../10.%20SingleLine/README.md)

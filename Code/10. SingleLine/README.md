@@ -72,3 +72,6 @@ VBA없이 함수만으로 길찾기를 구현한 적이 있었다.
 완전 수작업이지만, 5등과 얼마 차이 안 나기 때문에 해볼만 하다고 생각한다.   
 한편 조금 반칙인가 싶기도 하면서도,   
 하루가 은근히 길기 때문에 가능할 것 같기도 하고...
+
+[(Prev) 09. ChristmasTree](../09.%20ChristmasTree/README.md)   
+[(Next) 11. Optimization](../11.%20Optimization/README.md)

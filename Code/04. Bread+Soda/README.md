@@ -62,3 +62,6 @@ while (true)
 `ArrayList`, `class`, `extends`(상속), `import`(다른 파일 참조)   
 이것들은 굳이 없어도 될 것 같기도 하다.   
 로봇이 많아지면 필요할 것 같기도 하고..
+
+[(Prev) 03. Tomato+Pumpkin (auto)](../03.%20Tomato+Pumpkin%20%28auto%29/README.md)   
+[(Next) 05. Adult](../05.%20Adult/README.md)

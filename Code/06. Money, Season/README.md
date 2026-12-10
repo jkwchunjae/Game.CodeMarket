@@ -56,3 +56,5 @@ else
 
 상점에서 뭔가 사서 배치하는 것도 코드로 할 수 있으면 좋겠다.
 
+[(Prev) 05. Adult](../05.%20Adult/README.md)   
+[(Next) 07. Refactoring 1](../07.%20Refactoring%201/README.md)
