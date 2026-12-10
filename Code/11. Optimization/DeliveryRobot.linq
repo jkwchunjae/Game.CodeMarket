@@ -143,12 +143,12 @@ class DeliveryRobot : RobotBase
         if (robot.GetList().Any() && store.IsTruckAway())
         {
             store.CallDelivery(robot.GetList());
-            Console.Error.WriteLine("CallDelivery");
-            foreach (var (product, count) in robot.GetList().GroupBy(x => x).ToDictionary(x => x.Key, x => x.Count()))
-            {
-                Console.Error.WriteLine($"{product}: {count}");
-            }
-            Console.Error.WriteLine($"Total: {robot.GetList().Count()}");
+            //Console.Error.WriteLine("CallDelivery");
+            //foreach (var (product, count) in robot.GetList().GroupBy(x => x).ToDictionary(x => x.Key, x => x.Count()))
+            //{
+            //    Console.Error.WriteLine($"{product}: {count}");
+            //}
+            //Console.Error.WriteLine($"Total: {robot.GetList().Count()}");
             return true;
         }
         else
@@ -201,7 +201,8 @@ class DeliveryRobot : RobotBase
         var emptyCounts = _myShelfGroups
             .SelectMany(x => x.EmptyCountAll())
             .GroupBy(x => x.Key)
-            .ToDictionary(x => x.Key, x => x.Sum(e => e.Value) + (x.Key.GetSeason() != null && x.Key.IsInSeason() ? 3 : 0))
+            //.ToDictionary(x => x.Key, x => x.Sum(e => e.Value) + (x.Key.GetSeason() != null && x.Key.IsInSeason() ? 3 : 0))
+            .ToDictionary(x => x.Key, x => x.Sum(e => e.Value))
             .ToDictionary(x => x.Key, x => x.Value);
         var deliveryCounts = allProducts
             .GroupBy(product => product)
@@ -240,12 +241,12 @@ class DeliveryRobot : RobotBase
         }
 
 
-        Console.Error.WriteLine("Carried");
-        foreach (var (product, count) in robot.GetCarried().GroupBy(x => x).ToDictionary(x => x.Key, x => x.Count()))
-        {
-            Console.Error.WriteLine($"{product}: {count}");
-        }
-        Console.Error.WriteLine($"Total: {robot.GetLoad()}");
+        //Console.Error.WriteLine("Carried");
+        //foreach (var (product, count) in robot.GetCarried().GroupBy(x => x).ToDictionary(x => x.Key, x => x.Count()))
+        //{
+        //    Console.Error.WriteLine($"{product}: {count}");
+        //}
+        //Console.Error.WriteLine($"Total: {robot.GetLoad()}");
 
         return robot.GetLoad() > 0;
     }
@@ -313,15 +314,16 @@ class DeliveryRobot : RobotBase
                         }
                     }
                 }
+                CallDelivery();
             }
 
             // 중간중간 배송 요청을 한다. (실패해도 그만이고, 요청하면 좋은거고)
 
-            if (store.IsTruckHere())
-            {
-                store.SendTruckAway();
-            }
-            CallDelivery();
+            //if (store.IsTruckHere())
+            //{
+            //    store.SendTruckAway();
+            //}
+            //CallDelivery();
         }
     }
     #endregion
