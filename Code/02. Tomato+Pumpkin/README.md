@@ -9,7 +9,10 @@
 * The only control-flow statement available is `while`.
 * It's hard to write efficient code at this stage.
 
-**The result is semi-automatic.** I click the play button for each script on the left and sometimes move the robot myself. Both chores take effort, so this is where I settled for now.
+**The result is semi-automatic.**   
+I click the play button for each script on the left.   
+Sometimes I move the robot myself.   
+Both chores take effort, so this is where I settled for now.
 
 I hope to earn enough here to write more efficient code at the next stage.
 
@@ -25,7 +28,9 @@ I hope to earn enough here to write more efficient code at the next stage.
 
 ## How I Wrote the Code
 
-I couldn't read the robot's position or use an `if` statement. To take an order, I sent the robot to the upper-right corner, then moved it left and down. The other scripts follow much the same pattern.
+I couldn't read the robot's position or use an `if` statement.   
+To take an order, I sent the robot to the upper-right corner, then moved it left and down.   
+The other scripts follow much the same pattern.
 
 ```
 robot.Move(Direction.Right);

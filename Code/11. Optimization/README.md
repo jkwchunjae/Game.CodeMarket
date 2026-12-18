@@ -4,7 +4,8 @@
 
 I reached sixth place in [10. SingleLine](../10.%20SingleLine/README.md).
 
-I'd been thinking about keeping only the shelves for the current season and filling the gaps with daisies. That got me to fourth place.
+I'd been thinking about keeping only the shelves for the current season and filling the gaps with daisies.   
+That got me to fourth place.
 
 ![계절에 맞지 않은 자리엔 데이지를 놓았음.](image-1.png)
 
@@ -13,7 +14,9 @@ I'd been thinking about keeping only the shelves for the current season and fill
 
 ## Optimizing Routes
 
-I reduced the number of shelf groups from four to two and moved the garage to the left. I squeezed one more daisy into the layout.
+I reduced the number of shelf groups from four to two.   
+I moved the garage to the left.   
+I squeezed one more daisy into the layout.
 
 **I reached second place.**
 
@@ -23,8 +26,11 @@ I reduced the number of shelf groups from four to two and moved the garage to th
 
 ## Hardcoding the Serving Robots
 
-Each serving robot now brings a fixed quantity of its assigned products regardless of what customers order.
+The serving robots now ignore what customers order.   
+Each robot brings a fixed quantity of its assigned products.
 
-I also spread items across robots. For example, two robots each carry part of the bread supply. I think this could help with stock management.
+I also spread items across robots.   
+For example, two robots each carry part of the bread supply.   
+I think this could help with stock management.
 
 [(Prev) 10. SingleLine](../10.%20SingleLine/README.md)

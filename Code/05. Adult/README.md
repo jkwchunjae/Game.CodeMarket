@@ -4,9 +4,12 @@
 
 ![Game.CodeMarket](image.png)
 
-I unlocked milk first and held off on buying the milk fridge. I requested a delivery whenever a customer ordered milk.
+I unlocked milk first.   
+I held off on buying the milk fridge.   
+I requested a delivery whenever a customer ordered milk.
 
-When building the delivery request, I check the customer's order and add however much milk is still needed.
+When building the delivery request, I check the customer's order for milk,   
+then add however much milk is still needed.
 
 ```
 /// <summary>Replenish low shelf stock and request any milk in the order.</summary>
@@ -37,7 +40,8 @@ void CallDeliveryNotEnoughFromShelfWithOrder(Order order)
 
 ## Register and Clock Upgrades
 
-Selling beer to kids causes trouble in the game, so I upgraded the register and added an age check immediately after taking an order.
+Selling beer to kids causes trouble in the game, so I upgraded the register first.   
+I added an age check immediately after taking an order.
 
 ```
 // main loop
@@ -82,7 +86,11 @@ void RemoveItem(Order order, Func<Product, bool> condition)
 }
 ```
 
-While writing this, I learned that the game also bans alcohol sales at night. That explains why I wasn't making money. I used nested conditions because I hadn't unlocked `and`. I also discovered that lambdas work, so I used a `Func<Product, bool>` predicate in `RemoveItem`.
+While writing this, I learned that the game also bans alcohol sales at night.   
+That explains why I wasn't making money.   
+I used nested conditions because I hadn't unlocked `and`.   
+I also discovered that lambdas work.   
+I used a `Func<Product, bool>` predicate in `RemoveItem`.
 
 ```
 /// <summary>Alcohol sales are prohibited at night.</summary>
@@ -120,15 +128,18 @@ void RemoveItem(Order order, Func<Product, bool> condition)
 
 ## Upgrade Priorities
 
-I focused on upgrades that would bring in more money.
+I focused on upgrades that would bring in more money.   
 
 ![매장 업그레이드](image-1.png)
 
-I skipped the code upgrades. I'm still getting by comfortably without `class`, `List`, or `switch`.
+I skipped the code upgrades.   
+I still can't use `class`, `List`, or `switch`.   
+I'm getting by comfortably.   
 
 ![코드 업그레이드](image-2.png)
 
-I'll buy service upgrades as I level up and place decorations whenever I can to boost income.
+I'll buy service upgrades as I level up,   
+and place decorations whenever I can to boost income.
 
 ![alt text](image-3.png)
 

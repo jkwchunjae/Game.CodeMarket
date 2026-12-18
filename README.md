@@ -2,7 +2,10 @@
 
 [한국어](README.ko.md)
 
-I started out clicking buttons by hand and eventually optimized every inch of the store. This is a record of how I got there. My best result so far is second place ($13,811,200).
+This is a record of my time playing Code.Market.   
+I started out clicking buttons by hand,   
+and eventually optimized every inch of the store.   
+My best result so far is second place ($13,811,200).
 
 ![Rank.2](/Code/11.%20Optimization/image-5.png)
 
