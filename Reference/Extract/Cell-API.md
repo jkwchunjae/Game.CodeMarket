@@ -1,22 +1,24 @@
-# Cell API (3개)
+# Cell API (3 functions)
 
-매장의 타일 하나를 나타내는 좌표 객체입니다. `CellCommands`의 등록 정보와 `CellApi`의 구현을 확인했으며, 설명의 한국어는 기존 번역표를 사용했습니다.
+[한국어](Cell-API.ko.md)
 
-`store.getCashierCell(x, y)`, `store.getPackerCell(x, y)`, `store.find(entity)`, `store.findAll(entity)`로 얻습니다. 앞의 세 함수는 조건에 맞는 타일이 없으면 `null`을 반환하므로 확인 후 사용하세요.
+A coordinate object representing one tile in the store. The signatures and behavior were verified against `CellCommands` and `CellApi`. The Korean descriptions draw on the existing translation table.
 
-| 명령 | 반환형 | 종류 | 설명 |
+Use `store.getCashierCell(x, y)`, `store.getPackerCell(x, y)`, `store.find(entity)`, or `store.findAll(entity)` to obtain cells. The first three methods can return `null` when no tile matches, so check the result before using it.
+
+| Command | Return type | Kind | Description |
 |---|---|---|---|
-| `getX()` | `int` | Query | 타일의 x 좌표 |
-| `getY()` | `int` | Query | 타일의 y 좌표 |
-| `equals(Object other)` | `boolean` | Query | 같은 타일인지 나타냅니다. cell 객체는 ==가 아닌 equals로 비교합니다 |
+| `getX()` | `int` | Query | The tile's x coordinate |
+| `getY()` | `int` | Query | The tile's y coordinate |
+| `equals(Object other)` | `boolean` | Query | Whether the two objects represent the same tile. Compare `Cell` objects with `equals`. |
 
-## 좌표와 비교
+## Coordinates and equality
 
-(0, 0)은 입구 쪽 맨 왼쪽 타일입니다. x는 오른쪽으로, y는 입구에서 안쪽 벽으로 갈수록 커집니다. 같은 좌표의 `Cell` 객체인지 비교할 때 Java에서는 `equals`, C#에서는 `Equals`를 사용합니다. 객체의 `==` 비교로 좌표 일치를 판단하지 마세요.
+The leftmost tile at the entrance has coordinates (0, 0). The x coordinate increases to the right, and y increases from the entrance toward the back wall. To compare tile coordinates, use `equals` in Java or `Equals` in C#. Object comparison with `==` does not establish that two tiles share coordinates.
 
-`equals`는 상대가 `Cell`이고 x, y가 모두 같을 때 `true`입니다. `null`이나 다른 타입이면 `false`입니다. 문자열 표현은 `(x, y)` 형식입니다.
+`equals` returns `true` when the other object is a `Cell` and both coordinates match. It returns `false` for `null` or other types. The string representation is `(x, y)`.
 
-## C# 시그니처
+## C# signatures
 
 ```csharp
 int GetX();

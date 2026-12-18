@@ -1,16 +1,15 @@
-# 맥주, 우유
+# Beer and Milk
+
+[한국어](README.ko.md)
 
 ![Game.CodeMarket](image.png)
 
-먼저 우유 업그레이드를 했다.   
-우유 냉장고를 바로 사진 않았다.   
-주문이 들어오면 그때그때 배송요청을 했다.
+I unlocked milk first and held off on buying the milk fridge. I requested a delivery whenever a customer ordered milk.
 
-주문을 토대로 배송요청할 때 우유가 주문 목록에 있는지 먼저 확인하고,   
-배송요청 목록에 우유를 추가하도록 했다.
+When building the delivery request, I check the customer's order and add however much milk is still needed.
 
 ```
-/// <summary>선반에 부족한게 있으면 배송. 주문에 우유가 있으면 배송</summary>
+/// <summary>Replenish low shelf stock and request any milk in the order.</summary>
 void CallDeliveryNotEnoughFromShelfWithOrder(Order order)
 {
     if (store.IsTruckAway())
@@ -36,24 +35,22 @@ void CallDeliveryNotEnoughFromShelfWithOrder(Order order)
 }
 ```
 
+## Register and Clock Upgrades
 
-## 계산대와 시계 업그레이드
-
-어린이에게 맥주를 팔면 큰일나기 때문에, 계산대 업그레이드를 먼저 했다.   
-주문을 받은 뒤 성인체크부터 하도록 했다.
+Selling beer to kids causes trouble in the game, so I upgraded the register and added an age check immediately after taking an order.
 
 ```
 // main loop
-// 주문을 받는다.
+// Take an order.
 var order = TakeOrder();
-if (order != null) // 주문이 있으면
+if (order != null) // If there is an order
 {
     var customer = GetCustomer();
     RemoveAdultOnlyProduct(order, customer);
     // ...
 }
 
-/// <summary>미성년자는 맥주, 담배를 살 수 없다.</summary>
+/// <summary>Minors cannot buy beer or tobacco.</summary>
 void RemoveAdultOnlyProduct(Order order, Customer customer)
 {
     if (IsKids(customer))
@@ -85,13 +82,10 @@ void RemoveItem(Order order, Func<Product, bool> condition)
 }
 ```
 
-이 글을 쓰면서 안 사실인데, 밤에는 주류를 팔면 안된다....   
-어쩐지 돈이 안 벌리더라니..   
-나는 and를 구매하지 않아서 이렇게 구현했다.   
-해보니까 `lambda`도 되더라?! 이거 너무 좋은데?   
-`Func<Product, bool>`로 `RemoveItem`을 구현했다.
+While writing this, I learned that the game also bans alcohol sales at night. That explains why I wasn't making money. I used nested conditions because I hadn't unlocked `and`. I also discovered that lambdas work, so I used a `Func<Product, bool>` predicate in `RemoveItem`.
+
 ```
-/// <summary>밤에는 주류를 판매하면 안된다.</summary>
+/// <summary>Alcohol sales are prohibited at night.</summary>
 void RemoveAlcoholWhenNight(Order order)
 {
     if (IsAlcoholAllowedTime() == false)
@@ -124,20 +118,17 @@ void RemoveItem(Order order, Func<Product, bool> condition)
 }
 ```
 
-## 전반적인 업그레이드 방향
+## Upgrade Priorities
 
-돈을 많이 버는쪽으로 계속 업그레이드했다.   
+I focused on upgrades that would bring in more money.
 
 ![매장 업그레이드](image-1.png)
 
-코드 업그레이드는 하지 않았다.   
-여전히 `class`, `List`, `switch` 등은 쓰지 못한다.   
-그렇게 불편하지 않다.   
+I skipped the code upgrades. I'm still getting by comfortably without `class`, `List`, or `switch`.
 
 ![코드 업그레이드](image-2.png)
 
-서비스 업그레이드는 레벨에 맞게 해나가면 되고,   
-돈을 많이 벌기 위해서 틈틈히 장식도 놓으려고 한다.
+I'll buy service upgrades as I level up and place decorations whenever I can to boost income.
 
 ![alt text](image-3.png)
 

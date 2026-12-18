@@ -1,31 +1,26 @@
-# 토마토와 호박 자동
+# Automating Tomatoes and Pumpkins
+
+[한국어](README.ko.md)
 
 ![토마토 호박 자동](image.png)
 
-* 매장 크기는 그대로
-* 알아서 주문 받고 알아서 배달 시킨다.
-* main 하나만 실행 시켜놓으면 된다.
+* The store is still the same size.
+* The robot takes orders and requests deliveries on its own.
+* I only need to leave `main` running.
 
-## 후회하는 점
+## What I Regret
 
-트럭과 진열대를 구매했다.   
-하지만 그것은 실수였다.   
-그것 없이도 어느정도 할 수 있고,   
-정작 중요한 빵과 음료판매대를 놓지 못해서 고객 만족도가 깍여나간다.   
+I bought a truck and a display shelf. That turned out to be a mistake. I could already get by without them, and the purchases left me unable to set up the bread and soda displays I needed. Customer satisfaction fell.
 
-뭔가 매장에 놓으려면 업그레이드를 해야 하고,   
-상점에서 그 판매대를 구입을 해야 한다.   
-뭐 하나 놓으려면 400-500 은 기본으로 든다.
+Putting a fixture in the store takes an upgrade and a separate purchase from the shop. Each fixture easily costs 400–500.
 
-처음엔 돈을 아껴써야 한다. (그런데 끝까지 이럴 것 같다..)
+I need to spend carefully early on. I suspect that'll stay true for the whole game.
 
-## 레벨이 차면 되도록 업그레이드를 해두자.
+## Buy Upgrades as You Reach Their Levels
 
 ![업그레이드](image-1.png)
 
-각 업그레이드 왼쪽 상단 숫자가 있다.   
-내가 그 레벨이 되면 고객은 내가 준비되었는지 확인도 안하고 주문을 날린다.   
-당연히 제품을 제공해 줄 수 없으니 만족도가 깎였다.
+The number at the top left of each upgrade is its level requirement. As soon as I hit that level, customers start ordering the item regardless of whether I can supply it. Unfilled orders lowered my satisfaction score.
 
 [(Prev) 02. Tomato+Pumpkin](../02.%20Tomato+Pumpkin/README.md)   
 [(Next) 04. Bread+Soda](../04.%20Bread+Soda/README.md)

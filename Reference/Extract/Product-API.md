@@ -1,68 +1,70 @@
-# Product API (11개, 상품 상수 29개)
+# Product API (11 functions, 29 product constants)
 
-상품 종류를 나타내는 열거형입니다. `GameScripting.ProductMethods`와 `ProductMethod`, `ProductCatalog`의 등록 데이터에서 추출했습니다. 함수 설명의 한국어는 기존 번역표를 사용했습니다.
+[한국어](Product-API.ko.md)
 
-예를 들어 Java에서는 `Product.TOMATO.isInSeason()`, C#에서는 `Product.Tomato.IsInSeason()`으로 조회합니다. 상품 한 종류를 나타내며, 수량이나 개별 상품 인스턴스를 담는 객체가 아닙니다.
+An enum representing product types. The definitions come from the registrations in `GameScripting.ProductMethods`, `ProductMethod`, and `ProductCatalog`. The Korean function descriptions draw on the existing translation table.
 
-## 조회 함수
+For example, use `Product.TOMATO.isInSeason()` in Java or `Product.Tomato.IsInSeason()` in C#. Each enum value identifies a single product type regardless of quantity or individual item.
 
-| 명령 | 반환형 | 종류 | 설명 |
+## Query functions
+
+| Command | Return type | Kind | Description |
 |---|---|---|---|
-| `isAlcohol()` | `boolean` | Query | 주류인지 나타냅니다. 주류는 22:00~6:00에 판매할 수 없습니다 |
-| `isAdultsOnly()` | `boolean` | Query | 술이나 담배 같은 성인 전용(18+) 상품인지 나타냅니다. 어린이에게 판매할 수 없습니다(customer.isAdult()) |
-| `isPremium()` | `boolean` | Query | 스테이크나 트러플 같은 프리미엄 상품인지 나타냅니다. 비싸지만 일부 손님만 구매합니다(“업그레이드”의 “프리미엄 수요”) |
-| `isVending()` | `boolean` | Query | 초콜릿, 팝콘, 커피처럼 자판기에서 판매하는 상품인지 나타냅니다. 계산대에서 주문하지 않고 손님이 직접 자판기로 갑니다. 로봇은 상품만 채우면 됩니다 |
-| `isInfinite()` | `boolean` | Query | 커피처럼 무한 공급되는 상품인지 나타냅니다. 해당 자판기는 비지 않아 보충할 필요가 없습니다 |
-| `isElite()` | `boolean` | Query | 캐비아나 랍스터 같은 최고급 상품인지 나타냅니다. 프리미엄보다 더 비싸고 구매자도 적습니다(“업그레이드”의 “최고급 수요”) |
-| `getPrice()` | `int` | Query | 상품 가격입니다. 손님은 가격 × 수익 배율(“업그레이드”의 “수익” 및 장식 효과)을 지불합니다. 매입가는 가격의 절반입니다 |
-| `getName()` | `String` | Query | 게임 언어로 표시되는 이름입니다. 예: “맥주” |
-| `getRack()` | `Entity` | Query | 상품이 놓이는 진열대 |
-| `getSeason()` | `Season` | Query | 상품의 판매 계절입니다. 해당 계절에만 주문할 수 있으며 사계절 상품은 null입니다 |
-| `isInSeason()` | `boolean` | Query | 현재 주문할 수 있는지 나타냅니다. 사계절 상품이거나 제철이어야 합니다. 제철이 아니면 배송되지 않고 상품 하나당 $10의 벌금이 부과됩니다 |
+| `isAlcohol()` | `boolean` | Query | Whether the product is alcoholic. Alcohol sales are prohibited from 22:00 to 06:00 in the game. |
+| `isAdultsOnly()` | `boolean` | Query | Whether the product is restricted to adults aged 18 or older, such as alcohol or cigarettes. Use `customer.isAdult()` to check whether the customer can buy it. |
+| `isPremium()` | `boolean` | Query | Whether the product is premium, such as steak or truffles. It costs more and only some customers buy it. See Premium Demand in the Upgrades menu. |
+| `isVending()` | `boolean` | Query | Whether the product is sold from a vending machine, such as chocolate, popcorn, or coffee. Customers buy it directly from the machine instead of ordering at the register. The robot replenishes stock. |
+| `isInfinite()` | `boolean` | Query | Whether the product has an infinite supply, such as coffee. Its machine never runs out and needs no restocking. |
+| `isElite()` | `boolean` | Query | Whether the product is elite, such as caviar or lobster. Elite products are more expensive than premium products and attract fewer buyers. See Elite Demand in the Upgrades menu. |
+| `getPrice()` | `int` | Query | The product's price. Customers pay the price multiplied by the revenue multiplier from revenue upgrades and decorations. The base purchase cost is half the price. |
+| `getName()` | `String` | Query | The product name in the game's current language, such as “Beer” in English. |
+| `getRack()` | `Entity` | Query | The entity used to display the product. |
+| `getSeason()` | `Season` | Query | The season in which the product can be ordered. Returns `null` for year-round products. |
+| `isInSeason()` | `boolean` | Query | Whether the product is available to order this season. This is true for year-round products and seasonal products in season. Out-of-season products do not arrive and incur a $10 fine per item. |
 
-`getPrice()`는 상품 카탈로그의 기본 가격입니다. 매장의 수익 배율을 적용한 실제 결제 금액이나 매입 할인을 적용한 배송 비용과 구분하세요. 현재 매입 비용은 `store.getBuyPrice(product)`로 확인합니다.
+`getPrice()` returns the base catalog price. The amount the customer pays includes the store's revenue multiplier, while the delivery cost includes applicable purchase discounts. Use `store.getBuyPrice(product)` to check the current purchase cost.
 
-`getSeason()`은 사계절 상품이면 `null`입니다. C#에서는 `Season?`입니다. 제철 여부는 `isInSeason()`으로 확인할 수 있지만, 무한 공급 상품의 배송 가능 여부까지 보장하는 함수는 아닙니다. 커피는 자동 보충되므로 로봇이 배송받아 채울 필요가 없습니다.
+`getSeason()` returns `null` for year-round products and uses `Season?` in C#. `isInSeason()` checks seasonal eligibility only. Coffee is automatically replenished and needs no deliveries.
 
-## 상품 상수
+## Product constants
 
-아래 상수 표기는 기존 API 문서와 같은 Java 등록명입니다. 특히 `EASTERCAKE`, `ICECREAM`에는 밑줄이 없습니다. 가격과 분류는 분석한 DLL의 카탈로그 값입니다.
+The table uses the same Java registration names as the existing API docs. `EASTERCAKE` and `ICECREAM` are spelled without underscores. Prices and categories come from the catalog in the analyzed DLL.
 
-| 상수 | 상품 | 기본 가격 | 진열대 Entity | 주문 가능 계절 | 분류 |
+| Constant | Product | Base price | Display entity | Order season | Category |
 |---|---|---|---|---|---|
-| `Product.TOMATO` | 토마토 | $6 | `Entity.TOMATO_TABLE` | 사계절 | 일반 |
-| `Product.PUMPKIN` | 호박 | $9 | `Entity.PUMPKIN_TABLE` | 사계절 | 일반 |
-| `Product.BREAD` | 빵 | $13 | `Entity.BREAD_SHELF` | 사계절 | 일반 |
-| `Product.SODA` | 청량음료 | $15 | `Entity.FRIDGE` | 사계절 | 일반 |
-| `Product.BEER` | 맥주 | $25 | `Entity.BEER_FRIDGE` | 사계절 | 주류, 성인 전용 |
-| `Product.CIGARETTES` | 담배 | $30 | `Entity.CIGARETTE_STAND` | 사계절 | 성인 전용 |
-| `Product.WINE` | 와인 | $85 | `Entity.WINE_STAND` | 사계절 | 주류, 성인 전용 |
-| `Product.MILK` | 우유 | $17 | `Entity.MILK_STAND` | 사계절 | 일반 |
-| `Product.TULIPS` | 튤립 | $80 | `Entity.TULIP_COUNTER` | 봄 | 일반 |
-| `Product.HONEY` | 꿀 | $45 | `Entity.HONEY_STALL` | 가을 | 일반 |
-| `Product.WATERMELON` | 수박 | $32 | `Entity.WATERMELON_TABLE` | 여름 | 일반 |
-| `Product.TANGERINE` | 귤 | $30 | `Entity.TANGERINE_TABLE` | 겨울 | 일반 |
-| `Product.STRAWBERRY` | 딸기 | $75 | `Entity.STRAWBERRY_STAND` | 여름 | 일반 |
-| `Product.EASTERCAKE` | 부활절 케이크 | $50 | `Entity.EASTER_TABLE` | 봄 | 일반 |
-| `Product.FIREWORKS` | 불꽃놀이 | $55 | `Entity.FIREWORKS_STAND` | 겨울 | 일반 |
-| `Product.TREE` | 크리스마스트리 | $80 | `Entity.TREE_STAND` | 겨울 | 일반 |
-| `Product.STEAK` | 마블링 스테이크 | $100 | `Entity.MEAT_FRIDGE` | 사계절 | 프리미엄 |
-| `Product.TRUFFLE` | 트러플 | $125 | `Entity.TRUFFLE_FRIDGE` | 사계절 | 프리미엄 |
-| `Product.CAVIAR` | 블랙 캐비아 | $180 | `Entity.CAVIAR_FRIDGE` | 사계절 | 최고급 |
-| `Product.LOBSTER` | 바닷가재 | $260 | `Entity.LOBSTER_FRIDGE` | 사계절 | 최고급 |
-| `Product.CHOCOLATE` | 초콜릿 | $10 | `Entity.VENDING_MACHINE` | 사계절 | 자판기 |
-| `Product.POPCORN` | 팝콘 | $20 | `Entity.POPCORN_MACHINE` | 사계절 | 자판기 |
-| `Product.COFFEE` | 커피 | $30 | `Entity.COFFEE_MACHINE` | 사계절 | 자판기, 무한 공급 |
-| `Product.ICECREAM` | 아이스크림 | $65 | `Entity.ICE_CREAM_COUNTER` | 여름 | 일반 |
-| `Product.JAM` | 잼 | $30 | `Entity.JAM_TABLE` | 가을 | 일반 |
-| `Product.FERTILIZER` | 비료 | $35 | `Entity.FERTILIZER_TABLE` | 봄 | 일반 |
-| `Product.MASK` | 가면 | $40 | `Entity.MASK_STAND` | 가을 | 일반 |
-| `Product.WHISKY` | 위스키 | $150 | `Entity.WHISKY_CABINET` | 사계절 | 주류, 성인 전용, 프리미엄 |
-| `Product.COGNAC` | 코냑 | $220 | `Entity.COGNAC_CABINET` | 사계절 | 주류, 성인 전용, 최고급 |
+| `Product.TOMATO` | Tomato | $6 | `Entity.TOMATO_TABLE` | Year-round | Standard |
+| `Product.PUMPKIN` | Pumpkin | $9 | `Entity.PUMPKIN_TABLE` | Year-round | Standard |
+| `Product.BREAD` | Bread | $13 | `Entity.BREAD_SHELF` | Year-round | Standard |
+| `Product.SODA` | Soda | $15 | `Entity.FRIDGE` | Year-round | Standard |
+| `Product.BEER` | Beer | $25 | `Entity.BEER_FRIDGE` | Year-round | Alcohol, adults only |
+| `Product.CIGARETTES` | Cigarettes | $30 | `Entity.CIGARETTE_STAND` | Year-round | Adults only |
+| `Product.WINE` | Wine | $85 | `Entity.WINE_STAND` | Year-round | Alcohol, adults only |
+| `Product.MILK` | Milk | $17 | `Entity.MILK_STAND` | Year-round | Standard |
+| `Product.TULIPS` | Tulips | $80 | `Entity.TULIP_COUNTER` | Spring | Standard |
+| `Product.HONEY` | Honey | $45 | `Entity.HONEY_STALL` | Autumn | Standard |
+| `Product.WATERMELON` | Watermelon | $32 | `Entity.WATERMELON_TABLE` | Summer | Standard |
+| `Product.TANGERINE` | Tangerine | $30 | `Entity.TANGERINE_TABLE` | Winter | Standard |
+| `Product.STRAWBERRY` | Strawberry | $75 | `Entity.STRAWBERRY_STAND` | Summer | Standard |
+| `Product.EASTERCAKE` | Easter cake | $50 | `Entity.EASTER_TABLE` | Spring | Standard |
+| `Product.FIREWORKS` | Fireworks | $55 | `Entity.FIREWORKS_STAND` | Winter | Standard |
+| `Product.TREE` | Christmas tree | $80 | `Entity.TREE_STAND` | Winter | Standard |
+| `Product.STEAK` | Marbled steak | $100 | `Entity.MEAT_FRIDGE` | Year-round | Premium |
+| `Product.TRUFFLE` | Truffle | $125 | `Entity.TRUFFLE_FRIDGE` | Year-round | Premium |
+| `Product.CAVIAR` | Black caviar | $180 | `Entity.CAVIAR_FRIDGE` | Year-round | Elite |
+| `Product.LOBSTER` | Lobster | $260 | `Entity.LOBSTER_FRIDGE` | Year-round | Elite |
+| `Product.CHOCOLATE` | Chocolate | $10 | `Entity.VENDING_MACHINE` | Year-round | Vending |
+| `Product.POPCORN` | Popcorn | $20 | `Entity.POPCORN_MACHINE` | Year-round | Vending |
+| `Product.COFFEE` | Coffee | $30 | `Entity.COFFEE_MACHINE` | Year-round | Vending, infinite supply |
+| `Product.ICECREAM` | Ice cream | $65 | `Entity.ICE_CREAM_COUNTER` | Summer | Standard |
+| `Product.JAM` | Jam | $30 | `Entity.JAM_TABLE` | Autumn | Standard |
+| `Product.FERTILIZER` | Fertilizer | $35 | `Entity.FERTILIZER_TABLE` | Spring | Standard |
+| `Product.MASK` | Mask | $40 | `Entity.MASK_STAND` | Autumn | Standard |
+| `Product.WHISKY` | Whisky | $150 | `Entity.WHISKY_CABINET` | Year-round | Alcohol, adults only, premium |
+| `Product.COGNAC` | Cognac | $220 | `Entity.COGNAC_CABINET` | Year-round | Alcohol, adults only, elite |
 
-상품인 `Product.TREE`의 진열대는 `Entity.TREE_STAND`입니다. 장식물 `Entity.CHRISTMAS_TREE`와 구분하세요.
+`Product.TREE`, the product, goes on `Entity.TREE_STAND`. `Entity.CHRISTMAS_TREE` is a separate decoration.
 
-## C# 시그니처
+## C# signatures
 
 ```csharp
 bool IsAlcohol();

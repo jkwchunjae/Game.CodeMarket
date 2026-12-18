@@ -1,34 +1,36 @@
-# Store API (28개)
+# Store API (28 functions)
 
-게임 DLL의 등록 정보에서 추출한 시그니처입니다. 설명의 한국어는 기존 번역표를 사용했습니다.
+[한국어](Store-API.ko.md)
 
-| 명령 | 반환형 | 종류 | 설명 |
+The signatures come from the game DLL's scripting registrations. The Korean descriptions draw on the existing translation table.
+
+| Command | Return type | Kind | Description |
 |---|---|---|---|
-| `getWidth()` | `int` | Query | 매장 너비(타일 수): x 방향의 칸 수 |
-| `getHeight()` | `int` | Query | 매장 깊이(타일 수): 앞 벽부터 뒤 벽까지 y 방향의 칸 수 |
-| `isFree(int x, int y)` | `boolean` | Query | 타일 (x, y)가 매장 안에 있고 아무것도 없어 비어 있는지 나타냅니다 |
-| `getEntity(int x, int y)` | `Entity` | Query | 타일 (x, y)에 있는 물체입니다. 비어 있으면 null입니다. 매장 밖도 오류 없이 null이므로 x는 0~getWidth() − 1, y는 0~getHeight() − 1로 유지하세요 |
-| `getCashierCell(int x, int y)` | `Cell` | Query | 타일 (x, y)의 계산대 화면이나 봉투에서 주문을 받을 위치, 즉 손님 반대쪽 화면 뒤 타일입니다. 그곳에서 store.getRegisterSide(x, y) 방향을 보세요. 계산대가 없거나 화면 뒤에 물체가 있으면 null입니다 |
-| `getPackerCell(int x, int y)` | `Cell` | Query | 타일 (x, y)의 계산대 봉투에 상품을 넣을 위치, 즉 봉투 뒤 타일입니다. 그곳에서 store.getRegisterSide(x, y) 방향을 보세요. 계산대가 없거나 봉투 뒤에 물체가 있으면 null입니다 |
-| `getRegisterSide(int x, int y)` | `Direction` | Query | 타일 (x, y)의 계산대 뒤에서 볼 방향입니다. 화면과 봉투 모두 손님이 있는 계산대 쪽을 봅니다. 계산대가 없으면 null입니다 |
-| `getRegisterNumber(int x, int y)` | `int` | Query | 타일 (x, y)의 계산대 화면이나 봉투가 속한 계산대 번호입니다. 패널에 표시된 1, 2, 3, 4 중 하나입니다. 설치 시 가장 작은 빈 번호를 받고 옮겨도 유지됩니다. 계산대가 없으면 0입니다 |
-| `getStock(int x, int y)` | `int` | Query | 타일 (x, y)의 물체에 있는 상품 수입니다. 상품이 없거나 매장 밖이면 0입니다 |
-| `find(Entity entity)` | `Cell` | Query | 이 개체가 놓인 첫 타일입니다. y 순서로 행을 살피고 각 행은 왼쪽부터 찾습니다. 없으면 null입니다 |
-| `findAll(Entity entity)` | `List<Cell>` | Query | 이 개체가 놓인 모든 타일을 같은 순서로 반환합니다. 빵 진열대처럼 두 칸짜리는 두 타일 모두 포함합니다. 계산대는 화면이 REGISTER, 봉투가 BAG입니다 |
-| `getPickupDirections(int x, int y, Product product)` | `List<Direction>` | Query | 타일 (x, y)에서 이 상품을 집을 수 있는 방향입니다. 보통 하나이며 같은 상품 진열대 사이에서는 두 방향입니다. 집을 수 없으면 빈 리스트입니다 |
-| `getHour()` | `int` | Query | 게임 시각의 시: 0~23(게임 하루는 실제 10분) |
-| `getMinute()` | `int` | Query | 게임 시각의 분: 0~59 |
-| `getDay()` | `int` | Query | 현재 날짜: 1, 2, … |
-| `getSeason()` | `Season` | Query | 현재 계절: Season.SUMMER, AUTUMN, WINTER 또는 SPRING이며 각각 10일입니다. 계절 상품은 해당 계절에만 주문할 수 있습니다 |
-| `getWaitingCustomer()` | `Customer` | Query | 계산대에서 아직 주문을 접수하지 않은 손님 중 가장 먼저 떠날 손님입니다. 없으면 null입니다. 로봇 위치와 관계없이 customer.getPatience()로 제시간에 도착할지 확인할 수 있습니다 |
-| `getMoney()` | `int` | Query | 매장의 보유 금액 |
-| `getBuyPrice(Product product)` | `int` | Query | 상품 하나의 주문 비용입니다. 판매가의 절반이며 “매입 할인”으로 줄일 수 있습니다 |
-| `getTruckCapacity()` | `int` | Query | 트럭 적재량입니다. 한 번의 배송에는 이 수량까지만 주문할 수 있습니다 |
-| `callDelivery(List<Product> goods)` | `boolean` | Action | 배송을 요청합니다. 리스트의 요소 하나당 상품 하나를 싣고 오며 즉시 결제됩니다. 제철이 아닌 계절 상품은 오지 않고 하나당 $10의 벌금이 부과됩니다. 트럭이 사용 중이거나 리스트가 비었거나 돈이 부족하면 false이며 로봇 위에 이유가 표시됩니다. 적재량을 넘기면 오류이므로 주문을 나누세요 |
-| `getRemaining(Product product)` | `int` | Query | 요청한 배송에서 이 상품을 아직 트럭에서 내리지 않은 수량입니다. 이동 중과 차고에 있는 동안 유효하며, 모두 내렸거나 배송 요청이 없으면 0입니다. 주문의 getRemaining과 같은 트럭용 기능입니다 |
-| `isTruckHere()` | `boolean` | Query | 트럭이 차고에 있는지 나타냅니다. 막 도착하면 아직 문을 여는 중이므로 robot.isAtTruck()으로 상품을 꺼낼 수 있는지 확인하세요 |
-| `isTruckAway()` | `boolean` | Query | 트럭이 이동 중도 아니고 차고에도 없어 새로 호출할 수 있는지 나타냅니다 |
-| `getGarageX()` | `int` | Query | 차고 문 바로 앞 타일의 x입니다. 이 타일에서 문을 바라보면 트럭 상품을 꺼낼 수 있습니다. 문 앞 두 타일 중 하나가 막혔으면 다른 타일을 사용합니다 |
-| `getGarageY()` | `int` | Query | 차고 문 앞 같은 타일의 y |
-| `getGarageSide()` | `Direction` | Query | 차고에서 바라볼 방향: 문 쪽 |
-| `sendTruckAway()` | `boolean` | Action | 다 내리지 않은 트럭을 보냅니다. 남은 상품 금액은 환불됩니다(빈 트럭은 자동 출발). 차고에 트럭이 없으면 false입니다 |
+| `getWidth()` | `int` | Query | The store width in tiles along the x axis. |
+| `getHeight()` | `int` | Query | The store depth in tiles along the y axis, from the front wall to the back wall. |
+| `isFree(int x, int y)` | `boolean` | Query | Whether tile `(x, y)` is within the store and empty. |
+| `getEntity(int x, int y)` | `Entity` | Query | The entity on tile `(x, y)`, or `null` if the tile is empty or outside the store. In-bounds coordinates range from 0 to `getWidth() - 1` for x and 0 to `getHeight() - 1` for y. |
+| `getCashierCell(int x, int y)` | `Cell` | Query | The tile behind the register screen, opposite the customer, where the robot takes orders. Supply the coordinates of the register screen or bag and face the direction returned by `store.getRegisterSide(x, y)`. Returns `null` if there is no register or an object blocks the tile behind the screen. |
+| `getPackerCell(int x, int y)` | `Cell` | Query | The tile behind the bag where the robot packs items for the register at `(x, y)`. Face the direction returned by `store.getRegisterSide(x, y)`. Returns `null` if there is no register or an object blocks the tile behind the bag. |
+| `getRegisterSide(int x, int y)` | `Direction` | Query | The direction to face when standing behind the register at `(x, y)`. For both the screen and the bag, face the register on the customer's side. Returns `null` if there is no register. |
+| `getRegisterNumber(int x, int y)` | `int` | Query | The number of the register whose screen or bag occupies tile `(x, y)`. The panel shows a number from 1 to 4. A register receives the lowest unused number when installed and keeps that number when moved. Returns 0 if there is no register. |
+| `getStock(int x, int y)` | `int` | Query | The number of items in the object at `(x, y)`. Returns 0 if there are no items or the tile is outside the store. |
+| `find(Entity entity)` | `Cell` | Query | The first tile occupied by the given entity. Searches rows in y order and each row from left to right. Returns `null` if there is no match. |
+| `findAll(Entity entity)` | `List<Cell>` | Query | All tiles occupied by the given entity, in the same order as `find`. Includes both tiles of two-tile displays such as the bread shelf. A register's screen is `REGISTER` and its bag is `BAG`. |
+| `getPickupDirections(int x, int y, Product product)` | `List<Direction>` | Query | The directions the robot can face to pick up the product from tile `(x, y)`. Usually one direction is available. Between displays for the same product, both directions are available. Returns an empty list if the product cannot be picked up from the tile. |
+| `getHour()` | `int` | Query | The in-game hour, from 0 to 23. One in-game day lasts 10 minutes in real time. |
+| `getMinute()` | `int` | Query | The in-game minute, from 0 to 59. |
+| `getDay()` | `int` | Query | The current in-game day, starting at 1. |
+| `getSeason()` | `Season` | Query | The current season (`Season.SUMMER`, `AUTUMN`, `WINTER`, or `SPRING`). Each season lasts 10 days. Seasonal products can be ordered only in their season. |
+| `getWaitingCustomer()` | `Customer` | Query | The customer who will leave soonest among customers whose orders have yet to be taken, or `null` if none are waiting. Use `customer.getPatience()` from any robot location to check whether there is time to reach the customer. |
+| `getMoney()` | `int` | Query | The store's current cash balance. |
+| `getBuyPrice(Product product)` | `int` | Query | The cost to order one unit. The base cost is half the selling price and can be reduced by the Purchase Discount upgrade. |
+| `getTruckCapacity()` | `int` | Query | The truck's carrying capacity and the maximum number of items per delivery request. |
+| `callDelivery(List<Product> goods)` | `boolean` | Action | Requests a delivery and charges for it immediately. Each list entry represents one item. Out-of-season products do not arrive and incur a $10 fine per item. Returns `false` if the truck is busy, the list is empty, or funds are insufficient. The reason appears above the robot. Exceeding the truck capacity raises an error, so split oversized orders. |
+| `getRemaining(Product product)` | `int` | Query | The number of units of this product that have yet to be unloaded from the requested delivery. The count is available during travel and while the truck is in the garage. Returns 0 if all units are unloaded or there is no delivery request. This is the truck equivalent of the order's `getRemaining`. |
+| `isTruckHere()` | `boolean` | Query | Whether the truck is in the garage. The doors may still be opening just after arrival. Use `robot.isAtTruck()` to check whether unloading can begin. |
+| `isTruckAway()` | `boolean` | Query | Whether the truck is idle and available to call again, with no truck traveling or parked in the garage. |
+| `getGarageX()` | `int` | Query | The x coordinate of the tile in front of the garage door. From this tile, face the door to unload. If one of the two tiles in front of the door is blocked, the method uses the other tile. |
+| `getGarageY()` | `int` | Query | The y coordinate of the same tile in front of the garage door. |
+| `getGarageSide()` | `Direction` | Query | The direction to face from the pickup tile toward the garage door. |
+| `sendTruckAway()` | `boolean` | Action | Sends a partially unloaded truck away and refunds the remaining items. An empty truck leaves automatically. Returns `false` if there is no truck in the garage. |

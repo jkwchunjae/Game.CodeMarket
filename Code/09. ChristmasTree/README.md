@@ -1,35 +1,24 @@
-# 크리스마스 트리
+# Christmas Trees
 
-겨울에 크리스마스 트리가 문제다.
+[한국어](README.ko.md)
 
-겨울에 트리 주문이 너무 많이 들어오는데,   
-겨울을 버리자니 겨울에 비싼 술 주문이 들어온다.   
-겨울에 매출을 끌어올려야 하는거 아닌가? 하는 생각이 들었다.
+Christmas trees are a problem in winter. Orders for them pour in, and winter also brings orders for expensive drinks. I wondered whether winter could be my best season for sales.
 
-**겨울을 포기할 수 없다.**
+**I can't give up on winter.**
 
 ![alt text](image.png)
 
-## 크리스마스 트리는 1칸당 1개씩이다.
+## Each Christmas Tree Takes Up One Tile
 
-공간 효율이 너무 낮지만 어쩔 수 없다.   
-트리 전용 공간을 만들었다.
+That takes up a lot of space, but I needed a reliable supply. I dedicated the far-right side of the store to Christmas tree displays.
 
-가장 오른쪽 공간을 크리스마스 선반으로 가득 채웠다.   
-이렇게 해서라도 공급을 하는게 가장 중요하다고 생각했다.
+## Refactoring
 
-## 리펙토링
+The code used to model the store from the robot's point of view, with a `CellProductPair` for every cell the robot passed. A two-tile shelf had two objects. I removed `CellProductPair` entirely.
 
-지금까지는 로봇이 지나다니는 관점의 구현을 했다.   
-`CellProductPair`객체가 그 역할을 했다.   
-선반이 2칸 짜리라면 객체가 2개였다.   
-`CellProductPair`객체는 완전히 삭제했다.
+### Modeling Shelves
 
-### 선반(진열대)기준으로 코드 개선
-
-`ShelfData`라는 것을 만들었다.   
-선반 하나가 객체 하나이다.   
-2칸짜리 선반이라면 객체가 1개만 생긴다.   
+I introduced `ShelfData`, with one object per shelf even when it spans two tiles.
 
 ```
 record PickupData(Product Product, MyCell Position, Direction Direction);
@@ -46,24 +35,19 @@ record ShelfData(ProductData ProductData, MyCell[] Positions, PickupData[] Picku
 }
 ```
 
-### 선반 그룹 (ShelfGroup)
+### Shelf Groups (`ShelfGroup`)
 
-그림을 보면 선반 그룹이 총 5개 있다.   
-로봇이 들어가서 한 바퀴 돌수 있는 단위가 선반 그룹이다.
+The picture shows five shelf groups. Each group is an area a robot can enter and loop through.
 
-`ShelfData`와 결합하여 선반 그룹에 몇 개의 재고가 남아있는지 파악할 수 있다.   
-내가 원하는 수량을 얻으려면 얼만큼 깊숙히 들어가야 하는지 알 수 있다.
+Combining the groups with `ShelfData` lets me see how much stock remains in each group and how far the robot needs to go to pick up the quantity it needs.
 
-## 데이지
+## Daisies
 
 ![alt text](image-1.png)
 
-가장 효율이 좋은 아이템이다.   
-남는 공간은 이것으로 꽉 채우는게 이득이다.   
-최대한 공간과 동선을 짜내서 데이지를 채우는게 목표이다.
+Daisies offer the best value. I want to make the layout and routes as compact as possible, then fill the spare space with daisies.
 
-
-## Rank 17 !
+## Rank 17!
 
 ![alt text](image-2.png)
 

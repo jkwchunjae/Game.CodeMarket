@@ -1,30 +1,24 @@
-# 돈을 벌자.
+# Making Money
 
-코드 수정은 거의 하지 않고, 돈 버는 것에 집중했다.   
-지출은 줄이고 수입은 늘린다.
+[한국어](README.ko.md)
 
-매입할인, 만족도 상한, 매출도 업그레이드 했다.
+I barely touched the code and focused on earning more by cutting costs and increasing revenue. I upgraded the purchase discount, the satisfaction cap, and sales.
 
-## 할인카드
+## Discount Cards
 
 ![매장 업그레이드: 할인카드](image.png)
 
-할인카드를 많이 샀다.   
-비싼 냉온수기를 놓고 싶었다.   
-할인을 많이 받으면 값이 싸지니까 돈을 모아서 샀다.
+I bought a lot of discount cards. I wanted the expensive hot and cold water dispenser, so I saved up and bought it once the discounts brought the price down.
 
-## 장식품
+## Decorations
 
 ![서비스 업그레이드](image-1.png)
 
-냉온수기를 샀다.   
-야자수가 효율이 좋다는 것을 알았다.   
-나는 치밀하게 계산하는 타입이 아니어서 적당히 좋아보이는 것을 사는 편이다.
+I got the water dispenser and found that palm trees offer good value. I tend to buy whatever looks promising without calculating every detail.
 
-## 선반 순회 방법
+## Checking the Shelves
 
-선반을 한쪽 방향으로만 순회를 했더니 마지막에 있던 우유는 재고가 잘 안채워지는 문제가 있었다.   
-매 번 방향을 반대로 순회하도록 했다.
+Checking the shelves in the same order every time meant the milk at the end rarely got restocked. I changed the robot to reverse the order on each pass.
 
 ```
 if (traverseReverse)
@@ -49,12 +43,11 @@ else
 }
 ```
 
-## 업그레이드도 코드로 할 수 있다면.
-만약 업그레이드도 코드에서 할 수 있다면 정말 많은 계산을 했을 것 같다.   
-예전에 개발자키우기 게임에서 해봤는데 재미있었다.   
-최대 효율을 낼 수 있도록 업그레이드 하는 것이 은근히 머리를 많이 써야 하는 일이었다.
+## What If I Could Script Upgrades?
 
-상점에서 뭔가 사서 배치하는 것도 코드로 할 수 있으면 좋겠다.
+If upgrades could be scripted, I'd probably spend a lot of time crunching the numbers. I tried something similar in a developer training game before and enjoyed it. Figuring out the most efficient upgrade order took more thought than I expected.
+
+I'd also love to buy and place fixtures through code.
 
 [(Prev) 05. Adult](../05.%20Adult/README.md)   
 [(Next) 07. Refactoring 1](../07.%20Refactoring%201/README.md)

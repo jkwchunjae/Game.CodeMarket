@@ -1,19 +1,21 @@
-# Direction API (전용 함수 0개, 상수 4개)
+# Direction API (0 functions, 4 constants)
 
-매장 격자의 방향을 나타내는 열거형입니다. `GameScripting.Directions`와 `ToVector`의 변환을 확인했습니다. 카메라를 회전해도 방향은 매장 기준으로 유지됩니다.
+[한국어](Direction-API.ko.md)
 
-| Java 상수 | C# 상수 | 좌표 변화 | 의미 |
+An enum representing directions on the store grid. The direction mapping was verified against `GameScripting.Directions` and `ToVector`. Directions stay relative to the store when the camera rotates.
+
+| Java constant | C# constant | Coordinate change | Meaning |
 |---|---|---|---|
-| `Direction.UP` | `Direction.Up` | x 그대로, y + 1 | 입구에서 안쪽 벽 방향 |
-| `Direction.DOWN` | `Direction.Down` | x 그대로, y - 1 | 입구 방향 |
-| `Direction.LEFT` | `Direction.Left` | x - 1, y 그대로 | 매장 기준 왼쪽 |
-| `Direction.RIGHT` | `Direction.Right` | x + 1, y 그대로 | 매장 기준 오른쪽 |
+| `Direction.UP` | `Direction.Up` | x unchanged, y + 1 | From the entrance toward the back wall |
+| `Direction.DOWN` | `Direction.Down` | x unchanged, y - 1 | Toward the entrance |
+| `Direction.LEFT` | `Direction.Left` | x - 1, y unchanged | Left relative to the store |
+| `Direction.RIGHT` | `Direction.Right` | x + 1, y unchanged | Right relative to the store |
 
-## 사용 위치
+## Where to use directions
 
-`robot.move(direction)`, `robot.turn(direction)`, `robot.canMove(direction)`, `robot.look(direction)`에 전달합니다. 현재 방향은 `robot.getFacing()`, 차고 문을 볼 방향은 `store.getGarageSide()`, 상품을 집을 수 있는 방향 목록은 `store.getPickupDirections(x, y, product)`로 조회합니다.
+Pass a direction to `robot.move(direction)`, `robot.turn(direction)`, `robot.canMove(direction)`, or `robot.look(direction)`. Use `robot.getFacing()` to get the current direction, `store.getGarageSide()` for the direction toward the garage door, and `store.getPickupDirections(x, y, product)` for the directions from which the robot can pick up a product.
 
-`store.getRegisterSide(x, y)`는 계산대가 없으면 `null`을 반환합니다. C#에서는 `Direction?`로 받아 확인 후 사용합니다.
+`store.getRegisterSide(x, y)` returns `null` when there is no register. In C#, receive the result as `Direction?` and check it before use.
 
 ```csharp
 Direction? side = store.GetRegisterSide(x, y);

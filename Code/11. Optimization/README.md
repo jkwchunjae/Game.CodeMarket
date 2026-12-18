@@ -1,34 +1,30 @@
-# 최적화!
+# Optimization!
 
-[10. SingleLine](../10.%20SingleLine/README.md) 6등까지 기록했다.
+[한국어](README.ko.md)
 
-마지막에 계절 상품만 남기고 데이지를 놓으면 좋을 것 같다는 생각을 했엇다.   
-그 작업을 했더니 4등을 했다.
+I reached sixth place in [10. SingleLine](../10.%20SingleLine/README.md).
+
+I'd been thinking about keeping only the shelves for the current season and filling the gaps with daisies. That got me to fourth place.
 
 ![계절에 맞지 않은 자리엔 데이지를 놓았음.](image-1.png)
 
 
 ![Rank.4](image.png)
 
-## 동선 최적화
+## Optimizing Routes
 
-선반 그룹을 4개에서 2개로 줄였다.   
-차고도 왼쪽으로 옮길 수 있었다.   
-데이지 1개를 더 놓기 위해서 쥐어짰다.
+I reduced the number of shelf groups from four to two and moved the garage to the left. I squeezed one more daisy into the layout.
 
-**2등을 했다.**
+**I reached second place.**
 
 ![최적화된 동선](image-4.png)
 
 ![Rank2](image-5.png)
 
-## 서빙 로봇 하드코딩
+## Hardcoding the Serving Robots
 
-이제 서빙 로봇은 고객의 주문엔 관심이 없다.   
-주문과 상관 없이 정해진 물건을 정해준 수량만큼 들고온다.
+Each serving robot now brings a fixed quantity of its assigned products regardless of what customers order.
 
-물건도 분산해서 들고 다니도록 바꿨다.   
-예를 들면, 빵을 로봇 두 대가 나눠 드는 방식이다.   
-재고 관리에서 약간의 효과를 볼 수 있다고 생각한다.
+I also spread items across robots. For example, two robots each carry part of the bread supply. I think this could help with stock management.
 
 [(Prev) 10. SingleLine](../10.%20SingleLine/README.md)

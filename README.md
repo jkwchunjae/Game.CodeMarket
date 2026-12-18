@@ -1,13 +1,12 @@
 # Code.Market (Steam game)
 
-코드 마켓을 하는 과정을 기록한다.   
-자동화를 하지 못해서 손으로 눌렀을 때 부터,   
-극단의 최적화 까지.   
-지금까지 최고 기록은 2등이다. ($ 13,811,200)
+[한국어](README.ko.md)
+
+I started out clicking buttons by hand and eventually optimized every inch of the store. This is a record of how I got there. My best result so far is second place ($13,811,200).
 
 ![Rank.2](/Code/11.%20Optimization/image-5.png)
 
-## 목차
+## Table of Contents
 
 * [02. Tomato+Pumpkin](/Code/02.%20Tomato+Pumpkin/README.md)
 * [03. Tomato+Pumpkin (auto)](/Code/03.%20Tomato+Pumpkin%20%28auto%29/README.md)

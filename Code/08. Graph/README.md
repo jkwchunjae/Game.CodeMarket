@@ -1,20 +1,19 @@
-# 그래프
+# Graph
 
-[07.Refactoring01](../07.%20Refactoring%201/README.md)에서는 움직임을 그냥 하드코딩했었다.   
-좀 더 잘 할 수 있었지만, 일단 하드코딩으로 때우고,   
-로봇 구현에 좀 더 집중했다.
+[한국어](README.ko.md)
 
-## 동선 설계
+In [07. Refactoring 1](../07.%20Refactoring%201/README.md), I hardcoded the robots' movements so I could focus on getting the robots themselves working.
+
+## Traffic Flow
 
 ![동선 설계](image-2.png)
 
-빗금친 영역이 계산대이거나 선반(냉장고)이다.   
-로봇은 반시계방향으로만 움직일 수 있다.   
+The hatched areas are registers, shelves, or fridges. Robots can only move counterclockwise around each loop.
 
-## 그래프 구현
+## Implementing the Graph
 
 ```csharp
-// 이 안에는 코드마켓 컨텐츠 로직이 없다. 순수 길찾기를 위해 존재한다.
+// These interfaces handle pathfinding for the store grid.
 interface IGraph
 {
     INode GetNode(int x, int y);
@@ -25,7 +24,7 @@ interface INode
     int X { get; }
     int Y { get; }
 
-    /// 위로 올라갈 수 있는가? 객체가 있으면 갈 수 있다는 뜻.
+    /// A non-null node means the robot can move up.
     INode? Up { get; set; }
     INode? Down { get; set; }
     INode? Left { get; set; }
@@ -34,27 +33,20 @@ interface INode
 }
 ```
 
-`IStoreMap`으로 `IGraph`를 완성한다.   
-내 지도는 기본적인 규칙이 있다.   
-이런 규칙이 있어서 노드 만들기가 쉬운 편이었다.
+I build `IGraph` from `IStoreMap`. A few layout rules make the nodes easy to generate.
 
-* 계산대는 하단에 가로로 배치되어 있다.
-* 선반과 냉장고는 2칸씩 건너띄어 놓는다.   
-로봇이 반시계방향으로 이동할 수 있도록 세팅해 놓은 것이다.
-* 배송 로봇도 반시계방향으로 움직인다.
+* Registers line the bottom of the store.
+* Shelves and fridges are spaced two tiles apart so the robots can move counterclockwise.
+* The delivery robot follows the same counterclockwise route.
 
-## 테스트
+## Testing
 
-[TestNode.linq](./TestNode.linq)에서 테스트 할 수 있다.
+Run [TestNode.linq](./TestNode.linq) to test the graph.
 
 ![alt text](image.png)
 
-처음으로 linqpad에서 테스트 했다.   
-`o`가 로봇이 지나다니는 셀이다.   
-주요 모델을 interface로 설계해서 테스트 코드 만들기가 쉬웠다.   
-게임에서 `store`라는 객체를 사용하는데,   
-아래 코드 처럼 테스트 스토어를 쉽게 만들 수 있다.   
-조금 더 발전하면 배송로봇, 서빙로봇 테스트도 할 수 있을 것 같다.
+This was my first time testing with LINQPad. The `o` characters mark the cells the robots can travel through. Using interfaces for the main models made it easy to write tests. The game provides a `store` object, and I can substitute a test store as shown below. With a bit more work, I should be able to test the delivery and serving robots as well.
+
 ```csharp
 store = new TestStore();
 class TestStore : Store
@@ -76,30 +68,21 @@ class TestStore : Store
 }
 ```
 
-## 로봇 움직이기.
+## Moving the Robots
 
-막상 하려고 하니까 어떻게 해야할지 감이 오지 않았다.   
+When it came time to write the movement logic, I wasn't sure where to start.
 
-### 배달 로봇
+### Delivery Robot
 
-전략은 기존 로봇의 틀에서 크게 벗어나지 않으려고 한다.   
-약간의 기본 룰은 넣어줄 계획.   
+I plan to keep the existing approach and add a few basic rules. The vending machines are the tricky part. Customers can buy things from them, so the machines sit near the customers. I'm still figuring out how to route the delivery robot around them.
 
-문제는 자판기이다.   
-손님이 자판기에서 뭔가 사갈 수 있다.   
-그래서 자판기는 손님 가까이 있다.   
-어떤 동선을 만들어야 좋을지 잘 모르겠다.
+### Serving Robots
 
-### 서빙 로봇
+I want to assign each serving robot its own area, something like `new ServingRobot(ShelfList shelfList)`. Each robot would bring products from its area to any register.
 
-자신의 구역을 지정할 수 있게 하려고 한다.   
-`new ServingRobot(ShelfList shelfList)` 이런식이다.   
-모든 서빙 로봇은 자신의 구역에 있는 물건을 모든 계산대에 제공해야한다.
+## Could the Robots Predict Orders?
 
-## 예측 시스템?!
-
-문득 든 생각인데, 손님이 주문할 물건을 미리 들고 있었다면 빠르게 처리할 수 있을 것 같다.   
-일단 물건을 들고 손님을 맞이면 어떨까하는 생각이 들었다.
+It occurred to me that a robot could fill an order faster if it were already carrying what the customer wanted. What if the robot picked up some items before the customer arrived?
 
 [(Prev) 07. Refactoring 1](../07.%20Refactoring%201/README.md)   
 [(Next) 09. ChristmasTree](../09.%20ChristmasTree/README.md)
