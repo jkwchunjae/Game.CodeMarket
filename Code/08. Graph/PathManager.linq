@@ -7,7 +7,10 @@
 
 interface IPathManager
 {
-    /// <summary>시작점과 도착점을 포함하는 최단 경로. 도달할 수 없으면 빈 배열을 반환한다.</summary>
+    /// <summary>
+    /// en: Return a shortest path that includes both endpoints. Return an empty array if the destination is unreachable.<br />
+    /// ko: 시작점과 도착점을 포함하는 최단 경로. 도달할 수 없으면 빈 배열을 반환한다.
+    /// </summary>
     MyCell[] GetPath(MyCell start, MyCell end, MyCell[] excepted);
 }
 
@@ -48,11 +51,13 @@ class PathManager : IPathManager
         var startNode = _graph.GetNode(start.X, start.Y);
         var endNode = _graph.GetNode(end.X, end.Y);
         var queue = new Queue<INode>();
-        // 방문 여부와 경로 복원에 필요한 이전 노드를 함께 기록한다.
+        // en: Record which nodes were visited and their predecessors for path reconstruction.
+        // ko: 방문 여부와 경로 복원에 필요한 이전 노드를 함께 기록한다.
         var previous = new Dictionary<INode, INode?> { [startNode] = null };
         queue.Enqueue(startNode);
 
-        // 모든 간선의 이동 비용이 같으므로 BFS로 최단 경로를 찾는다.
+        // en: Use BFS to find a shortest path because every edge has the same cost.
+        // ko: 모든 간선의 이동 비용이 같으므로 BFS로 최단 경로를 찾는다.
         while (queue.Count > 0)
         {
             var current = queue.Dequeue();
@@ -78,7 +83,8 @@ class PathManager : IPathManager
                 {
                     if (excepted.Any(e => e.X == next.X && e.Y == next.Y))
                     {
-                        // 이건 넣지 않는다.
+                        // en: Skip this item.
+                        // ko: 이건 넣지 않는다.
                     }
                     else
                     {

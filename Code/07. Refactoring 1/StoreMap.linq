@@ -17,7 +17,10 @@ record MyCell(int X, int Y)
         return $"({X}, {Y})";
     }
 }
-/// <summary>Cell에서 Direction방향을 보면 Product를 잡을 수 있다</summary>
+/// <summary>
+/// en: Face Direction from Cell to pick up Product.<br />
+/// ko: Cell에서 Direction방향을 보면 Product를 잡을 수 있다
+/// </summary>
 record CellProductPair(MyCell ShelfPosition, MyCell Cell, Product Product, Direction Direction)
 {
     public int X => Cell.X;
@@ -27,11 +30,20 @@ record CellProductPair(MyCell ShelfPosition, MyCell Cell, Product Product, Direc
 
 interface IStoreMap
 {
-    /// <summary> 배송 로봇의 전체 이동 경로. 실제로는 들고있는 제품에 따라서 달라질 수 있다. </summary>
+    /// <summary>
+    /// en: The complete delivery robot route. The actual route may depend on the products the robot is carrying.<br />
+    /// ko: 배송 로봇의 전체 이동 경로. 실제로는 들고있는 제품에 따라서 달라질 수 있다.
+    /// </summary>
     MyCell[] GetShelfCells();
-    /// <summary> 선반 앞에 서있는지 확인한다.</summary>
+    /// <summary>
+    /// en: Check whether the robot is standing in front of the shelf.<br />
+    /// ko: 선반 앞에 서있는지 확인한다.
+    /// </summary>
     bool IsFrontOfShelf(MyCell cell);
-    /// <summary>현재 위치에서 접근할 수 있는 선반 정보</summary>
+    /// <summary>
+    /// en: Shelf information for displays accessible from the current position.<br />
+    /// ko: 현재 위치에서 접근할 수 있는 선반 정보
+    /// </summary>
     CellProductPair? GetCellProductPair(MyCell cell);
     ///
     CellProductPair? GetCellProductPairWithProduct(Product product);
@@ -68,10 +80,14 @@ class StoreMap : IStoreMap
         }
         return cellProductList;
     }
-    /// <summary>(x, y) 진열대에서 물건을 집을 수 있는 셀을 구한다.</summary>
+    /// <summary>
+    /// en: Get the cells from which the robot can pick up items from the display at (x, y).<br />
+    /// ko: (x, y) 진열대에서 물건을 집을 수 있는 셀을 구한다.
+    /// </summary>
     private CellProductPair GetPickupData(int x, int y, Product product)
     {
-        // 진열대의 왼쪽이나 오른쪽에서만 집을 수 있다.
+        // en: Items can only be picked up from the left or right of the display.
+        // ko: 진열대의 왼쪽이나 오른쪽에서만 집을 수 있다.
         if (IsPickupCell(x - 1, y, product))
         {
             return new(new MyCell(x, y), new MyCell(x - 1, y), product, Direction.Right);
@@ -82,7 +98,10 @@ class StoreMap : IStoreMap
         }
         return null;
     }
-    /// <summary>(x, y)에서 물건을 집을 수 있는지 확인한다.</summary>
+    /// <summary>
+    /// en: Check whether the robot can pick up an item from (x, y).<br />
+    /// ko: (x, y)에서 물건을 집을 수 있는지 확인한다.
+    /// </summary>
     private bool IsPickupCell(int x, int y, Product product)
     {
         var isInStore = x >= 0 && x < store.GetWidth()

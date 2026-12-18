@@ -19,12 +19,18 @@ abstract class RobotBase
         _map = map;
         _path = pathManager;
     }
-    /// <summary>목적지로 간다. 못 가면 false</summary>
+    /// <summary>
+    /// en: Go to the destination. Return false if it cannot be reached.<br />
+    /// ko: 목적지로 간다. 못 가면 false
+    /// </summary>
     protected bool Goto(MyCell target)
     {
-        // 이미 그 위치면 움직일 필요 없다.
-        // 내 근처이면 그냥 움직인다.
-        // 멀리 있으면 경로를 계산해서 움직인다.
+        // en: Skip moving if the robot is already there.
+        // ko: 이미 그 위치면 움직일 필요 없다.
+        // en: Move directly if the target is adjacent.
+        // ko: 내 근처이면 그냥 움직인다.
+        // en: Calculate a route before moving if the target is far away.
+        // ko: 멀리 있으면 경로를 계산해서 움직인다.
         //if (robot.GetX() == target.X && robot.GetY() == target.Y)
         //{
         //    return true;
@@ -49,7 +55,8 @@ abstract class RobotBase
         //{
         //    while (Goto(target) == false)
         //    {
-        //        // 멀다! 요청하자.
+        // en: The target is too far away. Ask for a route.
+        // ko: // 멀다! 요청하자.
         //        var paths = _path.GetPath(MyCell, target);
         //        foreach (var cell in paths)
         //        {
@@ -69,7 +76,8 @@ abstract class RobotBase
             {
                 if (robot.GetY() == y)
                 {
-                    // 도착할 때 까지 계속 움직여본다.
+                    // en: Keep trying to move until the robot arrives.
+                    // ko: 도착할 때 까지 계속 움직여본다.
                     return true;
                 }
             }

@@ -43,10 +43,14 @@ class RobotBase
     {
         while (true)
         {
-            // 계속 순회한다.
-            // 계산대 앞이면 주문을 받는다.
-            // 봉투 앞이면 주문을 처리한다.
-            // 트럭 앞이면 물건을 꺼낸다.
+            // en: Keep looping through the route.
+            // ko: 계속 순회한다.
+            // en: Take an order when in front of a register.
+            // ko: 계산대 앞이면 주문을 받는다.
+            // en: Fill the order when in front of the bag.
+            // ko: 봉투 앞이면 주문을 처리한다.
+            // en: Unload items when in front of the truck.
+            // ko: 트럭 앞이면 물건을 꺼낸다.
             TakeOrderAndPutInBag();
             GotoGarage();
             PickFromTruck();
@@ -96,7 +100,10 @@ class RobotBase
         return order;
     }
 
-    /// <summary>미성년자는 맥주, 담배를 살 수 없다.</summary>
+    /// <summary>
+    /// en: Minors cannot buy beer or cigarettes.<br/>
+    /// ko: 미성년자는 맥주, 담배를 살 수 없다.
+    /// </summary>
     void RemoveAdultOnlyProduct(Order order, Customer customer)
     {
         if (IsKids(customer))
@@ -115,7 +122,10 @@ class RobotBase
         }
         return false;
     }
-    /// <summary>밤에는 주류를 판매하면 안된다.</summary>
+    /// <summary>
+    /// en: Alcohol sales are prohibited at night.<br/>
+    /// ko: 밤에는 주류를 판매하면 안된다.
+    /// </summary>
     void RemoveAlcoholWhenNight(Order order)
     {
         if (IsAlcoholAllowedTime() == false)
@@ -135,7 +145,10 @@ class RobotBase
         }
         return false;
     }
-    /// <summary>특정 계절에만 주문할 수 있는 상품이 있다. 계절에 맞지 않으면 주문에서 뺀다.</summary>
+    /// <summary>
+    /// en: Some products can be ordered only in specific seasons. Remove out-of-season products from the order.<br/>
+    /// ko: 특정 계절에만 주문할 수 있는 상품이 있다. 계절에 맞지 않으면 주문에서 뺀다.
+    /// </summary>
     void RemoveWhenNotSeason(Order order)
     {
         RemoveItem(order, item =>
@@ -160,7 +173,8 @@ class RobotBase
         if (order == null)
             return;
 
-        // 내가 가지고 있는 것 중에 줄 수 있는게 있으면 내려놓는다.
+        // en: Put down any carried items that can fill the order.
+        // ko: 내가 가지고 있는 것 중에 줄 수 있는게 있으면 내려놓는다.
         robot.Turn(Direction.Down);
         foreach (var item in order.GetProducts())
         {
@@ -206,9 +220,12 @@ class RobotBase
     #region Pick from Truck
     private void PickFromTruck()
     {
-        // PickConfig만큼 집는다.
-        // 내 손에 있는 것은 빼고 집는다.
-        // 내가 위 칸이면 아래 칸이 비어있으면 되도록 아래 칸으로 간다.
+        // en: Pick up the quantities in PickConfig.
+        // ko: PickConfig만큼 집는다.
+        // en: Subtract the items already held before picking up more.
+        // ko: 내 손에 있는 것은 빼고 집는다.
+        // en: If on the upper tile, move to the lower tile whenever it is free.
+        // ko: 내가 위 칸이면 아래 칸이 비어있으면 되도록 아래 칸으로 간다.
         
         if (robot.GetX() != 0)
             return;
@@ -225,7 +242,8 @@ class RobotBase
             if (product.IsInSeason() == false)
                 continue;
 
-            // 트럭에서 꺼내야 할 수량
+            // en: Quantity to unload from the truck
+            // ko: 트럭에서 꺼내야 할 수량
             var needCount = count - carried.GetValueOrDefault(product, 0);
             
             for (var i = 0; i < needCount; i++)
@@ -270,7 +288,8 @@ class RobotBase
     private bool CanTruckAway(int pickCount)
     {
         if (robot.GetLoad() == robot.GetCapacity())
-            return false; // 내가 꽉 찾다는 뜻은 다음 로봇이 가져갈 게 있다.
+            return false; // en: If this robot is full, there is stock for the next robot to pick up.
+            // ko: 내가 꽉 찾다는 뜻은 다음 로봇이 가져갈 게 있다.
             
         if (pickCount < 4)
             return true;
@@ -282,7 +301,8 @@ class RobotBase
     #region CallDelivery
     private readonly Dictionary<Product, int> _deliveryInfo = new Dictionary<Product, int>
     {
-        // premium
+        // en: premium
+        // ko: 프리미엄 상품
         [Product.Truffle] = 1,
         [Product.Steak] = 1,
         [Product.Whisky] = 1,
@@ -290,27 +310,32 @@ class RobotBase
         [Product.Cognac] = 1,
         [Product.Caviar] = 1,
 
-        // spring
+        // en: spring
+        // ko: 봄
         [Product.Fertilizer] = 5,
         [Product.Eastercake] = 5,
         [Product.Tulips] = 5,
 
-        // summer
+        // en: summer
+        // ko: 여름
         [Product.Watermelon] = 5,
         [Product.Strawberry] = 5,
         [Product.Icecream] = 5,
 
-        // autumn
+        // en: autumn
+        // ko: 가을
         [Product.Jam] = 5,
         [Product.Mask] = 5,
         [Product.Honey] = 5,
 
-        // winter
+        // en: winter
+        // ko: 겨울
         [Product.Tangerine] = 5,
         [Product.Fireworks] = 5,
         [Product.Tree] = 5,
 
-        // common
+        // en: common
+        // ko: 일반 상품
         [Product.Pumpkin] = 4,
         [Product.Soda] = 4,
         [Product.Beer] = 4,

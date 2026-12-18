@@ -35,7 +35,10 @@ abstract class RobotBase
     {
         return robot.GetCarried().Count(p => p == product);
     }
-    /// <summary>목적지로 간다. 못 가면 false</summary>
+    /// <summary>
+    /// en: Go to the destination. Return false if it cannot be reached.<br />
+    /// ko: 목적지로 간다. 못 가면 false
+    /// </summary>
     protected bool Goto(MyCell target, bool canChangePath = false)
     {
         var start = CurrentCell;
@@ -57,7 +60,8 @@ abstract class RobotBase
             if (shortestPath.Length == 0)
                 return false;
 
-            // 경로의 첫 셀은 현재 위치다.
+            // en: The first cell in the route is the current position.
+            // ko: 경로의 첫 셀은 현재 위치다.
             for (var i = 1; i < shortestPath.Length; i++)
             {
                 var from = shortestPath[i - 1];

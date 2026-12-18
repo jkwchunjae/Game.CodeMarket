@@ -6,17 +6,26 @@
 #load "./ShelfGroup"
 #load "./StoreMap"
 
-// 맵 구조
-// cell
-// g: garage
-// d: delivery
-// r: register
-// s: shelf
-// _: empty (dont care)
+// en: Map layout
+// ko: 맵 구조
+// en: cell
+// ko: 셀
+// en: g: garage
+// ko: g: 차고
+// en: d: delivery
+// ko: d: 배송
+// en: r: register
+// ko: r: 계산대
+// en: s: shelf
+// ko: s: 선반
+// en: _: empty (dont care)
+// ko: _: 빈칸 (무관)
 //
-// direction: ←→↔↕↑↓
+// en: direction: ←→↔↕↑↓
+// ko: 방향: ←→↔↕↑↓
 /*
-MarketMap.xlsx Sheet1 (2)
+en: MarketMap.xlsx Sheet1 (2)
+ko: MarketMap.xlsx의 Sheet1 (2) 시트
   0 1 2 3 4 5 6 7 8 9 0
 8 _ _ _ _ _ _ _ _ _ _ _
 
@@ -92,11 +101,14 @@ class Graph : IGraph
         var height = nodes.GetLength(1);
         var lines = new List<string>();
 
-        // 좌표 헤더
+        // en: Coordinate header
+        // ko: 좌표 헤더
         lines.Add("  " + string.Join(" ", Enumerable.Range(0, width).Select(x => x % 10)));
 
-        // 위쪽 행부터 출력한다. 수평 화살표는 출발 노드와 도착 노드의
-        // 연결 정보를 함께 확인해 양방향 연결도 표현한다.
+        // en: Print the rows from the top. For horizontal arrows,
+        // ko: 위쪽 행부터 출력한다. 수평 화살표는 출발 노드와 도착 노드의
+        // en: check the outgoing and incoming connections to show bidirectional links.
+        // ko: 연결 정보를 함께 확인해 양방향 연결도 표현한다.
         for (var y = height - 1; y >= 0; y--)
         {
             var row = new System.Text.StringBuilder();
@@ -139,41 +151,56 @@ class Graph : IGraph
 
     record Rect(int X, int Y, int Width, int Height)
     {
-        /// <summary>사각형 안쪽 끝 x좌표</summary>
+        /// <summary>
+        /// en: The x-coordinate of the last cell inside the rectangle.<br/>
+        /// ko: 사각형 안쪽 끝 x좌표
+        /// </summary>
         public int XEnd => X + Width - 1;
-        /// <summary>사각형 안쪽 끝 y좌표</summary>
+        /// <summary>
+        /// en: The y-coordinate of the last cell inside the rectangle.<br/>
+        /// ko: 사각형 안쪽 끝 y좌표
+        /// </summary>
         public int YEnd => Y + Height - 1;
     }
     /// <summary>
-    /// Graph를 객체를 만드는 함수.
-    /// 코드마켓의 컨텐츠 로직은 이 함수 안에만 존재해야한다.
-    /// IGraph, INode에는 컨텐츠 로직이 들어있지 않은 순수 graph객체여야한다.
+    /// en: Creates a graph object.
+    /// ko: Graph를 객체를 만드는 함수.
+    /// en: Keep Code Market-specific logic within this method.
+    /// ko: 코드마켓의 컨텐츠 로직은 이 함수 안에만 존재해야한다.
+    /// en: Keep IGraph and INode independent of game logic.
+    /// ko: IGraph, INode에는 컨텐츠 로직이 들어있지 않은 순수 graph객체여야한다.
     /// </summary>
     public static IGraph Create(int width, int height)
     {
         var graph = new Graph(width, height);
 
         #region Connection
-        // 진열대 왼쪽 통로 x=1은 y=11에서 y=2까지 내려간다.
+        // en: The aisle to the left of the displays at x=1 goes down from y=11 to y=2.
+        // ko: 진열대 왼쪽 통로 x=1은 y=11에서 y=2까지 내려간다.
         for (var y = 11; y > 2; y--)
             graph.nodes[1, y].CanGotoDown();
-        // 진열대 오른쪽 통로 x=4는 y=3에서 y=11까지 올라간다.
+        // en: The aisle to the right of the displays at x=4 goes up from y=3 to y=11.
+        // ko: 진열대 오른쪽 통로 x=4는 y=3에서 y=11까지 올라간다.
         for (var y = 3; y < 11; y++)
             graph.nodes[4, y].CanGotoUp();
-        // 진열대 위쪽 y=11은 x=4에서 x=1 방향(왼쪽)으로 이동한다.
+        // en: Above the displays at y=11, move left from x=4 to x=1.
+        // ko: 진열대 위쪽 y=11은 x=4에서 x=1 방향(왼쪽)으로 이동한다.
         for (var x = 4; x > 1; x--)
             graph.nodes[x, 11].CanGotoLeft();
-        // y=3: 왼쪽 통로에서 x=4로 들어가고, 오른쪽 끝(x=6)에서도 x=4로 들어간다.
+        // en: At y=3, enter x=4 from both the left aisle and the right edge at x=6.
+        // ko: y=3: 왼쪽 통로에서 x=4로 들어가고, 오른쪽 끝(x=6)에서도 x=4로 들어간다.
         for (var x = 1; x < 4; x++)
             graph.nodes[x, 3].CanGotoRight();
         for (var x = 6; x > 4; x--)
             graph.nodes[x, 3].CanGotoLeft();
-        // 계산대 앞 통로 y=2는 왼쪽에서 오른쪽으로 이동하고, (6,2)에서 (6,3)으로 올라간다.
+        // en: Follow the register aisle at y=2 from left to right, then go up from (6,2) to (6,3).
+        // ko: 계산대 앞 통로 y=2는 왼쪽에서 오른쪽으로 이동하고, (6,2)에서 (6,3)으로 올라간다.
         for (var x = 1; x < 6; x++)
             graph.nodes[x, 2].CanGotoRight();
         graph.nodes[6, 2].CanGotoUp();
 
-        // 차고 양방향 통로: (0,12), (0,11), (1,11)
+        // en: Two-way garage aisle: (0,12), (0,11), (1,11)
+        // ko: 차고 양방향 통로: (0,12), (0,11), (1,11)
         graph.nodes[0, 11].CanGotoUp();
         graph.nodes[0, 12].CanGotoDown();
         graph.nodes[0, 11].CanGotoRight();
@@ -191,7 +218,8 @@ interface INode
     int Y { get; }
     string CellType { get; }
 
-    /// 위로 올라갈 수 있는가? 객체가 있으면 갈 수 있다는 뜻.
+    /// en: A non-null node means the robot can move up.
+    /// ko: 위로 올라갈 수 있는가? 객체가 있으면 갈 수 있다는 뜻.
     INode? Up { get; }
     INode? Down { get; }
     INode? Left { get; }

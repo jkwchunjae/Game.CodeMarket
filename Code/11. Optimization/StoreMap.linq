@@ -9,14 +9,24 @@
 
 interface IStoreMap
 {
-    /// <summary>트럭에서 물건을 받을 수 있는 위치 (로봇이 갈 수 있다)</summary>
+    /// <summary>
+    /// en: A position the robot can reach to collect items from the truck.<br/>
+    /// ko: 트럭에서 물건을 받을 수 있는 위치 (로봇이 갈 수 있다)
+    /// </summary>
     //MyCell GarageCell { get; }
-    /// 계산대의 위치. (로봇이 갈 수 있는 캐셔의 위치가 아니다.)
+    /// en: Coordinates of the register fixture itself. The cashier position is the tile the robot can reach.
+    /// ko: 계산대의 위치. (로봇이 갈 수 있는 캐셔의 위치가 아니다.)
     MyCell[] Registers { get; }
 
-    /// <sumamry> 선반 그룹 목록을 반환한다. </summary>
+    /// <summary>
+    /// en: Returns the list of shelf groups.<br/>
+    /// ko: 선반 그룹 목록을 반환한다.
+    /// </summary>
     ShelfGroup[] GetAllShelfGroup(int startIndex);
-    /// <sumamry> 선반 그룹 목록을 반환한다. </summary>
+    /// <summary>
+    /// en: Returns the list of shelf groups.<br/>
+    /// ko: 선반 그룹 목록을 반환한다.
+    /// </summary>
     ShelfGroup GetShelfGroup(int index);
 }
 class StoreMap : IStoreMap
@@ -53,20 +63,26 @@ class StoreMap : IStoreMap
                     shelfList.Add(shelfData);
                     
                     if (productData.ShelfSize == 2)
-                        y++; // 2칸짜리 선반은 건너띈다.
+                        y++; // en: Skip the second tile of a two-tile shelf.
+                        // ko: 2칸짜리 선반은 건너띈다.
                 }
             }
         }
         return shelfList;
     }
 
-    /// <summary>(x, y) 진열대에서 물건을 집을 수 있는 셀을 구한다.</summary>
+    /// <summary>
+    /// en: Finds the cells from which the robot can pick items from the display at (x, y).<br/>
+    /// ko: (x, y) 진열대에서 물건을 집을 수 있는 셀을 구한다.
+    /// </summary>
     private ShelfData GetShelfData(int x, int y, ProductData productData)
     {
-        // 선반은 항상 세로로 놓여져있다.
+        // en: Shelves are always placed vertically.
+        // ko: 선반은 항상 세로로 놓여져있다.
         var shelfPositions = productData.ShelfSize == 1 ? new MyCell[] { new MyCell(x, y) } : new MyCell[] { new MyCell (x, y), new MyCell(x, y + 1) };
         
-        // 진열대의 왼쪽이나 오른쪽에서만 집을 수 있다.
+        // en: Pick items only from the left or right of a display.
+        // ko: 진열대의 왼쪽이나 오른쪽에서만 집을 수 있다.
         if (IsPickupCell(x - 1, y, productData.Product))
         {
             var pickups = productData.ShelfSize == 1
@@ -89,7 +105,10 @@ class StoreMap : IStoreMap
         }
         return null;
     }
-    /// <summary>(x, y)에서 물건을 집을 수 있는지 확인한다.</summary>
+    /// <summary>
+    /// en: Checks whether the robot can pick up an item from (x, y).<br/>
+    /// ko: (x, y)에서 물건을 집을 수 있는지 확인한다.
+    /// </summary>
     private bool IsPickupCell(int x, int y, Product product)
     {
         var isInStore = x >= 0 && x < store.GetWidth()

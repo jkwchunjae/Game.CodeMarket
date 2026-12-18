@@ -6,7 +6,10 @@
 
 interface IPathManager
 {
-    /// <summary>시작점과 도착점을 포함하는 최단 경로. 도달할 수 없으면 빈 배열을 반환한다.</summary>
+    /// <summary>
+    /// en: Returns the shortest path, including the start and destination. Returns an empty array if the destination is unreachable.<br/>
+    /// ko: 시작점과 도착점을 포함하는 최단 경로. 도달할 수 없으면 빈 배열을 반환한다.
+    /// </summary>
     MyCell[] GetPath(MyCell start, MyCell end);
 }
 
@@ -60,17 +63,22 @@ class PathManager : IPathManager
     private static int[] CreateRouteIndices()
     {
         var indices = new int[Width * Height];
-        // 0은 통행 셀이 아닌 좌표를 뜻한다.
+        // en: 0 marks a coordinate outside the walkable cells.
+        // ko: 0은 통행 셀이 아닌 좌표를 뜻한다.
         for (var i = 0; i < RouteCells.Length; i++)
             indices[RouteCells[i]] = i + 1;
 
         return indices;
     }
 
-    // Graph.Create의 단방향 간선으로 Floyd–Warshall 최단 거리를 계산했다.
-    // 각 행과 열은 RouteCells 순서이며 값은 목적지까지의 첫 이동 방향이다.
-    // 길이가 같으면 Node.Next에서 먼저 나오는 방향을 사용한다.
-    // 좌표는 y * Width + x로 기록한다. '.'은 이동할 필요가 없거나 도달할 수 없는 경우다.
+    // en: Floyd–Warshall computed the shortest distances using the directed edges from Graph.Create.
+    // ko: Graph.Create의 단방향 간선으로 Floyd–Warshall 최단 거리를 계산했다.
+    // en: Rows and columns follow the order of RouteCells. Each value gives the first move toward the destination.
+    // ko: 각 행과 열은 RouteCells 순서이며 값은 목적지까지의 첫 이동 방향이다.
+    // en: When paths tie in length, use the direction that appears first in Node.Next.
+    // ko: 길이가 같으면 Node.Next에서 먼저 나오는 방향을 사용한다.
+    // en: Encode coordinates as y * Width + x. '.' means no move is needed or the destination is unreachable.
+    // ko: 좌표는 y * Width + x로 기록한다. '.'은 이동할 필요가 없거나 도달할 수 없는 경우다.
     private static readonly int[] RouteCells =
         {
             30, 31, 32, 33, 34, 35, 36, 37, 44, 45, 46, 47,

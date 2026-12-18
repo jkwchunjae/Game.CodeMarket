@@ -16,33 +16,39 @@ var init = new DeliveryRobotInit
 {
     MyProducts =
     [
-        // common
+        // en: common
+        // ko: 일반 상품
         Product.Tomato,
         Product.Bread,
         Product.Milk,
         Product.Cigarettes,
         
-        // premium
+        // en: premium
+        // ko: 프리미엄 상품
         Product.Truffle,
         Product.Steak,
         Product.Whisky,
         
-        // spring
+        // en: spring
+        // ko: 봄
         Product.Fertilizer,
         Product.Eastercake,
         Product.Tulips,
         
-        // summer
+        // en: summer
+        // ko: 여름
         Product.Watermelon,
         Product.Strawberry,
         Product.Icecream,
         
-        // autumn
+        // en: autumn
+        // ko: 가을
         Product.Jam,
         Product.Mask,
         Product.Honey,
         
-        // winter
+        // en: winter
+        // ko: 겨울
         Product.Tangerine,
         Product.Fireworks,
         Product.Tree,

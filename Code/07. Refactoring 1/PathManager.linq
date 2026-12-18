@@ -6,9 +6,15 @@
 
 interface IPathManager
 {
-    /// <summary> start -> end </summary>
+    /// <summary>
+    /// en: start -> end<br />
+    /// ko: 시작점 -> 도착점
+    /// </summary>
     //MyCell[] GetPath(MyCell start, MyCell end);
-    /// <summary> 주로 배송 로봇이 목적지 목록을 입력하면 경로를 알려준다. </summary>
+    /// <summary>
+    /// en: Return a route through a list of destinations, primarily for the delivery robot.<br />
+    /// ko: 주로 배송 로봇이 목적지 목록을 입력하면 경로를 알려준다.
+    /// </summary>
     MyCell[] GetPathTraverse(MyCell start, MyCell[] targets);
     
     bool ContainsInCell(MyCell[] cells, MyCell cell);

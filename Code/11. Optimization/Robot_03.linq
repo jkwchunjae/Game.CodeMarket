@@ -16,7 +16,8 @@ var init = new ServingRobotInit
 {
     PickConfig =
     [
-        // common
+        // en: common
+        // ko: 일반 상품
         //new PickConfig(Product.Pumpkin, 5, 10),
         new PickConfig(Product.Soda, 4, 10),
         new PickConfig(Product.Beer, 4, 10),
@@ -26,20 +27,25 @@ var init = new ServingRobotInit
         //new PickConfig(Product.Milk, 5, 10),
         //new PickConfig(Product.Cigarettes, 5, 10),
         
-        // premium
+        // en: premium
+        // ko: 프리미엄 상품
         new PickConfig(Product.Steak, 1, 9),
         new PickConfig(Product.Whisky, 1, 9),
         
-        // spring
+        // en: spring
+        // ko: 봄
         new PickConfig(Product.Tulips, 5, 9),
         
-        // summer
+        // en: summer
+        // ko: 여름
         new PickConfig(Product.Icecream, 5, 9),
         
-        // autumn
+        // en: autumn
+        // ko: 가을
         new PickConfig(Product.Honey, 5, 9),
         
-        // winter
+        // en: winter
+        // ko: 겨울
         new PickConfig(Product.Tree, 6, 99),
     ],
 };

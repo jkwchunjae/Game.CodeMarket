@@ -6,50 +6,69 @@
 
 void Main()
 {
-    // 주문을 받는다.
-    //    배송 
-    //    주문이 있으면
-    //      내 손에 있는 것을 먼저 넣어준다.
-    //      선반에서 꺼내서 준다.
-    //    주문이 없으면
-    //       선반을 채워넣는다.
-    //       배송 요청을 한다.
+    // en: Take an order.
+    // ko: 주문을 받는다.
+    //    en: Delivery
+    //    ko: 배송
+    //    en: If there is an order
+    //    ko: 주문이 있으면
+    //      en: Put the items already in hand into the bag first.
+    //      ko: 내 손에 있는 것을 먼저 넣어준다.
+    //      en: Take items from the shelves and give them to the customer.
+    //      ko: 선반에서 꺼내서 준다.
+    //    en: If there is no order
+    //    ko: 주문이 없으면
+    //       en: Restock the shelves.
+    //       ko: 선반을 채워넣는다.
+    //       en: Request a delivery.
+    //       ko: 배송 요청을 한다.
 
-    // 배송
-    // 선반에 남는 자리
+    // en: Delivery
+    // ko: 배송
+    // en: Free space on the shelf
+    // ko: 선반에 남는 자리
 
     while (true)
     {
-        // 주문을 받는다.
+        // en: Take an order.
+        // ko: 주문을 받는다.
         var order = TakeOrder();
-        if (order != null) // 주문이 있으면
+        // en: If there is an order
+        // ko: 주문이 있으면
+        if (order != null)
         {
             var customer = GetCustomer();
             RemoveAdultOnlyProduct(order, customer);
             RemoveAlcoholWhenNight(order);
 
-            // 남는 것이 있을 때 까지 계속 뭔가 한다.
+            // en: Keep working until there are no items left to fill.
+            // ko: 남는 것이 있을 때 까지 계속 뭔가 한다.
             while (GetOrderRemaining(order) > 0)
             {
                 if (HasSomeItemOrder(order))
                 {
-                    // 일단 손에 있는 것을 먼저 넣어준다.
+                    // en: Put the items already in hand into the bag first.
+                    // ko: 일단 손에 있는 것을 먼저 넣어준다.
                     PutInBagWithOrder(order);
                 }
 
-                // 선반에서 가져온다.
+                // en: Pick up items from the shelves.
+                // ko: 선반에서 가져온다.
                 PickFromShelfWithOrder(order);
                 if (robot.GetCarried().Count() > 0)
                 {
-                    // 손에 있는 것을 장바구니에 담는다.
+                    // en: Put the items in hand into the basket.
+                    // ko: 손에 있는 것을 장바구니에 담는다.
                     PutInBagWithOrder(order);
                 }
                 if (robot.GetCarried().Count() > 0)
                 {
-                    // 손에 있는 것을 선반에 넣는다.
+                    // en: Put the items in hand on the shelf.
+                    // ko: 손에 있는 것을 선반에 넣는다.
                     PutItemToShelfAll();
                 }
-                // 배송지에 가서 한 번만 확인해본다.
+                // en: Go to the delivery area and check once for items.
+                // ko: 배송지에 가서 한 번만 확인해본다.
                 if (PickItemFromDelivery() == 0)
                 {
                     CallDeliveryNotEnoughFromShelfWithOrder(order);
@@ -58,7 +77,8 @@ void Main()
                 {
                     if (HasSomeItemOrder(order))
                     {
-                        // 일단 손에 있는 것을 먼저 넣어준다.
+                        // en: Put the items already in hand into the bag first.
+                        // ko: 일단 손에 있는 것을 먼저 넣어준다.
                         PutInBagWithOrder(order);
                     }
                     PutItemToShelfAll();
@@ -68,7 +88,8 @@ void Main()
         }
         else
         {
-            // 배송지에 가서 한 번만 확인해본다.
+            // en: Go to the delivery area and check once for items.
+            // ko: 배송지에 가서 한 번만 확인해본다.
             if (PickItemFromDelivery() == 0)
             {
                 CallDeliveryNotEnoughFromShelf();
@@ -81,7 +102,10 @@ void Main()
     }
 }
 
-/// <summary>선반에 부족한게 있으면 배송. 주문에 맥주가 있으면 배송</summary>
+/// <summary>
+/// en: Request deliveries for low shelf stock and for any beer in the order.<br/>
+/// ko: 선반에 부족한게 있으면 배송. 주문에 맥주가 있으면 배송
+/// </summary>
 void CallDeliveryNotEnoughFromShelfWithOrder(Order order)
 {
     if (store.IsTruckAway())
@@ -107,7 +131,10 @@ void CallDeliveryNotEnoughFromShelfWithOrder(Order order)
         robot.GetList().Clear();
     }
 }
-/// <summary>선반에 부족한게 있으면 배송.</summary>
+/// <summary>
+/// en: Request a delivery when shelf stock is low.<br/>
+/// ko: 선반에 부족한게 있으면 배송.
+/// </summary>
 void CallDeliveryNotEnoughFromShelf()
 {
     if (store.IsTruckAway())
@@ -142,7 +169,10 @@ void CountingNotEnoughFromShelf(Product product)
     }
 }
 
-/// <summary>내가 가지고 있는 것을 선반에 넣는다.</summary>
+/// <summary>
+/// en: Put the items the robot is carrying on the shelves.<br/>
+/// ko: 내가 가지고 있는 것을 선반에 넣는다.
+/// </summary>
 void PutItemToShelfAll()
 {
     if (robot.GetCarried().Count() > 0)
@@ -171,7 +201,10 @@ void PutItemToShelfWithProduct(Product product)
     }
 }
 
-/// <summary> 트럭에서 상품을 꺼낸다. </summary>
+/// <summary>
+/// en: Unload items from the truck.<br/>
+/// ko: 트럭에서 상품을 꺼낸다.
+/// </summary>
 int PickItemFromDelivery()
 {
     if (store.IsTruckHere())
@@ -217,15 +250,18 @@ int PickItemFromDeliveryWithProduct(Product product)
         {
             if (i == 0)
             {
-                // 아직 배송차량이 안 왔다.
+                // en: The delivery truck has not arrived yet.
+                // ko: 아직 배송차량이 안 왔다.
                 return pickCount;
             }
-            // 내 손이 꽉차서 더 못 가져오는 경우
+            // en: The robot is at carrying capacity.
+            // ko: 내 손이 꽉차서 더 못 가져오는 경우
             else if (RobotIsFull())
             {
                 return pickCount;
             }
-            // 더 이상 받아올게 없다.
+            // en: There is nothing else to pick up.
+            // ko: 더 이상 받아올게 없다.
             else
             {
             }
@@ -234,7 +270,10 @@ int PickItemFromDeliveryWithProduct(Product product)
     return pickCount;
 }
 
-/// <summary>상품을 배송한다.</summary>
+/// <summary>
+/// en: Order a delivery of products.<br/>
+/// ko: 상품을 배송한다.
+/// </summary>
 bool CallDelivery()
 {
     if (store.CallDelivery(robot.GetList()))
@@ -247,7 +286,10 @@ bool CallDelivery()
     }
 }
 
-/// <summary> 주문에서 남은 수량을 확인한다. </summary>
+/// <summary>
+/// en: Check the quantity still needed for the order.<br/>
+/// ko: 주문에서 남은 수량을 확인한다.
+/// </summary>
 int GetOrderRemaining(Order order)
 {
     var tomato = order.GetRemaining(Product.Tomato);
@@ -259,7 +301,10 @@ int GetOrderRemaining(Order order)
     return tomato + pumpkin + bread + soda + milk + beer;
 }
 
-/// <summary> 선반에서 주문에 필요한 만큼 담는다. </summary>
+/// <summary>
+/// en: Pick up the quantity needed for the order from the shelf.<br/>
+/// ko: 선반에서 주문에 필요한 만큼 담는다.
+/// </summary>
 void PickFromShelfWithOrder(Order order)
 {
     PickFromShelfWithProduct(order, Product.Tomato);
@@ -270,32 +315,46 @@ void PickFromShelfWithOrder(Order order)
     PickFromShelfWithProduct(order, Product.Milk);
 }
 
-/// <summary>선반에서 주문한 수량의 일부라도 가져올 수 있는지 본다.</summary>
+/// <summary>
+/// en: Check whether at least part of the ordered quantity can be picked up from the shelf.<br/>
+/// ko: 선반에서 주문한 수량의 일부라도 가져올 수 있는지 본다.
+/// </summary>
 void PickFromShelfWithProduct(Order order, Product product)
 {
     if (order.GetRemaining(product) > 0)
     {
         var result = PickFromShelfWithCount(product, order.GetRemaining(product));
-        if (result == 1) // 손이 가득 찼다.
+        // en: The robot is at carrying capacity.
+        // ko: 손이 가득 찼다.
+        if (result == 1)
         {
-            return; // 일단 들 수 있는 만큼 들었다.
+            // en: The robot has picked up as much as it can carry.
+            // ko: 일단 들 수 있는 만큼 들었다.
+            return;
         }
-        else if (result == 2) // 선반이 비었다.
+        // en: The shelf is empty.
+        // ko: 선반이 비었다.
+        else if (result == 2)
         {
-            // 그냥 지나간다.
+            // en: Skip this shelf.
+            // ko: 그냥 지나간다.
             return;
         }
     }
 }
 
-/// <summary>선반에 남은 수량 확인. 필요한 만큼 못 얻었으면 false</summary>
+/// <summary>
+/// en: Check the stock remaining on the shelf. Return false if the required quantity could not be picked up.<br/>
+/// ko: 선반에 남은 수량 확인. 필요한 만큼 못 얻었으면 false
+/// </summary>
 int PickFromShelfWithCount(Product product, int count)
 {
     GotoShelf(product);
     var shelf = robot.GetShelf();
     if (shelf.IsEmpty())
     {
-        // 비어있다.
+        // en: The shelf is empty.
+        // ko: 비어있다.
         return 2;
     }
     else
@@ -304,24 +363,33 @@ int PickFromShelfWithCount(Product product, int count)
         {
             if (CarriedCount(product) >= count)
             {
-                return 0; // 원하는 만큼 이미 가지고 있다.
+                // en: The robot already has the required quantity.
+                // ko: 원하는 만큼 이미 가지고 있다.
+                return 0;
             }
             if (robot.Pick(product) == false)
             {
                 if (RobotIsFull())
                 {
-                    return 1; // 로봇이 더 이상 들 수 없다.
+                    // en: The robot cannot carry any more.
+                    // ko: 로봇이 더 이상 들 수 없다.
+                    return 1;
                 }
                 else
                 {
-                    return 2; // 선반이 비었다.
+                    // en: The shelf is empty.
+                    // ko: 선반이 비었다.
+                    return 2;
                 }
             }
         }
     }
 }
 
-/// <summary>주문내역 중 로봇이 가지고 있는게 있는지 본다.</summary>
+/// <summary>
+/// en: Check whether the robot is carrying any items from the order.<br/>
+/// ko: 주문내역 중 로봇이 가지고 있는게 있는지 본다.
+/// </summary>
 bool HasSomeItemOrder(Order order)
 {
     if (HasSomeItemWithProduct(order, Product.Tomato))
@@ -351,7 +419,10 @@ bool HasSomeItemOrder(Order order)
     return false;
 }
 
-/// <summary>주문내역 중 로봇이 가지고 있는게 있는지 본다.</summary>
+/// <summary>
+/// en: Check whether the robot is carrying any items from the order.<br/>
+/// ko: 주문내역 중 로봇이 가지고 있는게 있는지 본다.
+/// </summary>
 bool HasSomeItemWithProduct(Order order, Product product)
 {
     var myCount = CarriedCount(product);
@@ -363,7 +434,8 @@ bool HasSomeItemWithProduct(Order order, Product product)
             return true;
         }
     }
-    // product를 주문하지 않았으면 false이다.
+    // en: Return false if the order does not include product.
+    // ko: product를 주문하지 않았으면 false이다.
     return false;
 }
 
@@ -385,7 +457,10 @@ int CarriedCount(Product product)
     return myCount;
 }
 
-/// <summary>미성년자는 맥주, 담배를 살 수 없다.</summary>
+/// <summary>
+/// en: Minors cannot buy beer or tobacco.<br/>
+/// ko: 미성년자는 맥주, 담배를 살 수 없다.
+/// </summary>
 void RemoveAdultOnlyProduct(Order order, Customer customer)
 {
     if (IsKids(customer))
@@ -404,7 +479,10 @@ bool IsKids(Customer customer)
     }
     return false;
 }
-/// <summary>밤에는 주류를 판매하면 안된다.</summary>
+/// <summary>
+/// en: Alcohol cannot be sold at night.<br/>
+/// ko: 밤에는 주류를 판매하면 안된다.
+/// </summary>
 void RemoveAlcoholWhenNight(Order order)
 {
     if (IsAlcoholAllowedTime() == false)
@@ -450,7 +528,10 @@ Customer GetCustomer()
     return customer;
 }
 
-/// <summary>장바구니에 가서 손에 든 것을 내려 놓는다.</summary>
+/// <summary>
+/// en: Go to the basket and put in the items in hand.<br/>
+/// ko: 장바구니에 가서 손에 든 것을 내려 놓는다.
+/// </summary>
 void PutInBagWithOrder(Order order)
 {
     GotoBag();
@@ -564,7 +645,8 @@ void Goto(int x, int y)
         {
             if (robot.GetY() == y)
             {
-                // 도착할 때 까지 계속 움직여본다.
+                // en: Keep trying to move until the robot reaches the destination.
+                // ko: 도착할 때 까지 계속 움직여본다.
                 return;
             }
         }

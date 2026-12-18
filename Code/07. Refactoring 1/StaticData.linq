@@ -8,13 +8,25 @@ record EntityProductPair(Entity Entity, Product Product);
 
 interface IStaticData
 {
-    /// <summary> 지금 내가 판매할 수 있는 상품 목록을 구한다. </summary>
+    /// <summary>
+    /// en: Get the list of products currently available for sale.<br />
+    /// ko: 지금 내가 판매할 수 있는 상품 목록을 구한다.
+    /// </summary>
     Product[] AvailableProducts();
-    /// <summary> 진열대와 상품의 짝을 구한다. </summary>
+    /// <summary>
+    /// en: Get the display and product pairs.<br />
+    /// ko: 진열대와 상품의 짝을 구한다.
+    /// </summary>
     EntityProductPair[] GetEntityProductPair();
-    /// <summary> 진열대에 진열할 수 있는 상품을 구한다.</summary>
+    /// <summary>
+    /// en: Get the products that can be placed on displays.<br />
+    /// ko: 진열대에 진열할 수 있는 상품을 구한다.
+    /// </summary>
     Product? GetProductFromEntity(Entity entity);
-    /// <summary> 상품을 진열할 수 있는 진열대를 구한다.</summary>
+    /// <summary>
+    /// en: Find a display that can hold the product.<br />
+    /// ko: 상품을 진열할 수 있는 진열대를 구한다.
+    /// </summary>
     Entity GetEntityFromProduct(Product product);
 }
 class StaticData : IStaticData

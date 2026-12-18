@@ -6,7 +6,10 @@
 
 interface IPathManager
 {
-    /// <summary>시작점과 도착점을 포함하는 최단 경로. 도달할 수 없으면 빈 배열을 반환한다.</summary>
+    /// <summary>
+    /// en: Returns the shortest path, including the start and destination. Returns an empty array if the destination is unreachable.<br/>
+    /// ko: 시작점과 도착점을 포함하는 최단 경로. 도달할 수 없으면 빈 배열을 반환한다.
+    /// </summary>
     MyCell[] GetPath(MyCell start, MyCell end);
 }
 
@@ -60,17 +63,22 @@ class PathManager : IPathManager
     private static int[] CreateRouteIndices()
     {
         var indices = new int[Width * Height];
-        // 0은 통행 셀이 아닌 좌표를 뜻한다.
+        // en: 0 marks a coordinate outside the walkable cells.
+        // ko: 0은 통행 셀이 아닌 좌표를 뜻한다.
         for (var i = 0; i < RouteCells.Length; i++)
             indices[RouteCells[i]] = i + 1;
 
         return indices;
     }
 
-    // MarketMap.xlsx "Sheet1 (2)"의 방향 화살표를 단위 비용 간선으로 사용해 Floyd–Warshall 최단 거리를 계산했다.
-    // RouteCells는 y * Width + x 순서이며, FirstSteps의 행과 열도 같은 순서다.
-    // 같은 길이의 경로가 여럿이면 다음 셀의 인덱스가 작은 방향을 사용한다.
-    // '.'은 이동할 필요가 없거나 도달할 수 없는 경우다.
+    // en: Floyd–Warshall computed the shortest distances using the direction arrows on "Sheet1 (2)" in MarketMap.xlsx as unit-cost edges.
+    // ko: MarketMap.xlsx "Sheet1 (2)"의 방향 화살표를 단위 비용 간선으로 사용해 Floyd–Warshall 최단 거리를 계산했다.
+    // en: RouteCells is ordered by y * Width + x. The rows and columns of FirstSteps follow the same order.
+    // ko: RouteCells는 y * Width + x 순서이며, FirstSteps의 행과 열도 같은 순서다.
+    // en: When paths tie in length, choose the direction leading to the next cell with the lowest index.
+    // ko: 같은 길이의 경로가 여럿이면 다음 셀의 인덱스가 작은 방향을 사용한다.
+    // en: '.' means no move is needed or the destination is unreachable.
+    // ko: '.'은 이동할 필요가 없거나 도달할 수 없는 경우다.
     private static readonly int[] RouteCells =
         {
             23, 24, 25, 26, 27, 28, 34, 35, 36, 37, 38, 39,

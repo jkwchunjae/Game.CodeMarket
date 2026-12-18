@@ -33,7 +33,10 @@ abstract class RobotBase
     {
         return robot.GetCarried().Count(p => p == product);
     }
-    /// <summary>목적지로 간다. 경로가 없으면 false를 반환한다.</summary>
+    /// <summary>
+    /// en: Moves to the destination. Returns false if there is no path.<br/>
+    /// ko: 목적지로 간다. 경로가 없으면 false를 반환한다.
+    /// </summary>
     protected bool Goto(MyCell target)
     {
         var start = CurrentCell;
@@ -50,7 +53,8 @@ abstract class RobotBase
         if (shortestPath.Length == 0)
             return false;
 
-        // 경로의 첫 셀은 현재 위치다.
+        // en: The first cell in the path is the current position.
+        // ko: 경로의 첫 셀은 현재 위치다.
         for (var i = 1; i < shortestPath.Length; i++)
             MoveToAdjacent(shortestPath[i - 1], shortestPath[i]);
 

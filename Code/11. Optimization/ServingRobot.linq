@@ -10,7 +10,10 @@
 #load "./StaticData"
 #load "./RobotBase"
 
-/// <summary>선반에서 최소 min만큼, 최대 max만큼 집는다.</summary>
+/// <summary>
+/// en: Picks at least min items and at most max items from the shelf.<br/>
+/// ko: 선반에서 최소 min만큼, 최대 max만큼 집는다.
+/// </summary>
 record PickConfig(Product Product, int Min, int Max);
 class ServingRobotInit
 {
@@ -23,7 +26,8 @@ class ServingRobot : RobotBase
     private readonly HashSet<Product> _myProducts;
     private readonly PickConfig[] _pickConfig;
 
-    // 주문 중에서 내가 선반에 가서 담아야 하는 상품 수
+    // en: Number of items the robot needs to pick from shelves to fill the order
+    // ko: 주문 중에서 내가 선반에 가서 담아야 하는 상품 수
     //private readonly Dictionary<Product, int> _remainProducts = new Dictionary<Product, int>();
     
     public ServingRobot(ServingRobotInit init, IStoreMap map, IPathManager pathManager)
@@ -33,27 +37,37 @@ class ServingRobot : RobotBase
         _myProducts = init.PickConfig.Select(x => x.Product).ToHashSet();
         _pickConfig = init.PickConfig;
     }
-    /// <summary>MainLoop</summary>
+    /// <summary>
+    /// en: MainLoop<br/>
+    /// ko: 메인 루프
+    /// </summary>
     public void Run()
     {
-        // 계산대를 모두 돈다. (내가 들고 있던게 있으면 바로 담는다.)
-        //   목록을 다 합친다.
-        // 선반에 가서 다 담는다. (역순으로 돈다.)
-        // 가방에 담아서 보낸다.
+        // en: Visit every register. Bag any items already in hand immediately.
+        // ko: 계산대를 모두 돈다. (내가 들고 있던게 있으면 바로 담는다.)
+        // en: Merge all the lists.
+        // ko: 목록을 다 합친다.
+        // en: Visit the shelves in reverse order and pick up all the required items.
+        // ko: 선반에 가서 다 담는다. (역순으로 돈다.)
+        // en: Put the items in the bag and send the customer on their way.
+        // ko: 가방에 담아서 보낸다.
         while (true)
         {
-            // 계산대를 모두 돈다.
+            // en: Visit every register.
+            // ko: 계산대를 모두 돈다.
             var totalOrderProducts = TakeAllOrders();
 
             if (totalOrderProducts.Any())
             {
-                // 선반에 가서 다 담는다. (역순으로 간다)
+                // en: Visit the shelves in reverse order and pick up all the required items.
+                // ko: 선반에 가서 다 담는다. (역순으로 간다)
                 foreach (var groupIndex in _myShelfGroups)
                 {
                     PickFromShelf(groupIndex, totalOrderProducts);
                 }
 
-                // 3. 가방에 담아서 보낸다.
+                // en: 3. Put the items in the bag and send the customer on their way.
+                // ko: 3. 가방에 담아서 보낸다.
                 //foreach (var registerCell in _map.Registers)
                 //{
                 //    MoveAndPutInBag(registerCell);
@@ -83,7 +97,10 @@ class ServingRobot : RobotBase
         }
         return totalOrderProducts;
     }
-    /// <summary>고객의 주문을 받는다. 내 손에 있는 건 먼저 지급한다. 지급하고도 남은것을 반환한다.</summary>
+    /// <summary>
+    /// en: Takes a customer order, bags items already in hand, and returns the unfilled part of the order.<br/>
+    /// ko: 고객의 주문을 받는다. 내 손에 있는 건 먼저 지급한다. 지급하고도 남은것을 반환한다.
+    /// </summary>
     Dictionary<Product, int> MoveAndTakeOrder(MyCell registerCell)
     {
         var orderProducts = new Dictionary<Product, int>();
@@ -91,12 +108,14 @@ class ServingRobot : RobotBase
         var order = TakeOrder();
         //if (order == null)
         //{
-        //    // 고객이 없으면 일단 지나가보자.
+        //    // en: Try moving on if there is no customer.
+        //    // ko: 고객이 없으면 일단 지나가보자.
         //    return orderProducts;
         //}
         while (order == null)
         {
-            // 주문받기 성공할 때 까지 계속 고객을 기다린다.
+            // en: Keep waiting for a customer until an order is taken.
+            // ko: 주문받기 성공할 때 까지 계속 고객을 기다린다.
             order = TakeOrder();
         }
         if (order != null)
@@ -160,7 +179,10 @@ class ServingRobot : RobotBase
         }
     }
     
-    /// <summary>로봇이 count만큼 들고 있는가?</summary>
+    /// <summary>
+    /// en: Is the robot carrying the requested count?<br/>
+    /// ko: 로봇이 count만큼 들고 있는가?
+    /// </summary>
     bool HasEnoughProducts(Product product, int count)
     {
         return robot.GetCarried().Count(x => x == product) >= count;
@@ -169,19 +191,26 @@ class ServingRobot : RobotBase
     #endregion
 
     #region PutInBag: 봉투에 주문한 상품을 담는다.
-    /// <summary>봉투에 주문한 상품을 담는다.</summary>
+    /// <summary>
+    /// en: Puts the ordered products in the bag.<br/>
+    /// ko: 봉투에 주문한 상품을 담는다.
+    /// </summary>
     void MoveAndPutInBag(MyCell registerCell)
     {
-        // 계산대로 이동
+        // en: Move to the register.
+        // ko: 계산대로 이동
         GotoCasher(registerCell);
-        // 주문을 한 번더 확인
+        // en: Check the order again.
+        // ko: 주문을 한 번더 확인
         var order = TakeOrder();
         if (order != null)
         {
-            // 장바구니 앞으로 이동
+            // en: Move in front of the shopping bag.
+            // ko: 장바구니 앞으로 이동
             GotoFrontOfBag(registerCell);
             
-            // 물건을 담는다.
+            // en: Bag the items.
+            // ko: 물건을 담는다.
             PutInBag(order);
         }
     }
@@ -218,7 +247,10 @@ class ServingRobot : RobotBase
         return order;
     }
 
-    /// <summary>미성년자는 맥주, 담배를 살 수 없다.</summary>
+    /// <summary>
+    /// en: Minors cannot buy beer or cigarettes.<br/>
+    /// ko: 미성년자는 맥주, 담배를 살 수 없다.
+    /// </summary>
     void RemoveAdultOnlyProduct(Order order, Customer customer)
     {
         if (IsKids(customer))
@@ -237,7 +269,10 @@ class ServingRobot : RobotBase
         }
         return false;
     }
-    /// <summary>밤에는 주류를 판매하면 안된다.</summary>
+    /// <summary>
+    /// en: Alcohol sales are prohibited at night.<br/>
+    /// ko: 밤에는 주류를 판매하면 안된다.
+    /// </summary>
     void RemoveAlcoholWhenNight(Order order)
     {
         if (IsAlcoholAllowedTime() == false)
@@ -257,7 +292,10 @@ class ServingRobot : RobotBase
         }
         return false;
     }
-    /// <summary>특정 계절에만 주문할 수 있는 상품이 있다. 계절에 맞지 않으면 주문에서 뺀다.</summary>
+    /// <summary>
+    /// en: Some products can only be ordered during a particular season. Remove out-of-season products from the order.<br/>
+    /// ko: 특정 계절에만 주문할 수 있는 상품이 있다. 계절에 맞지 않으면 주문에서 뺀다.
+    /// </summary>
     void RemoveWhenNotSeason(Order order)
     {
         RemoveItem(order, item =>

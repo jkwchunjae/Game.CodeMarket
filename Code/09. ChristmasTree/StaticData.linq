@@ -8,13 +8,25 @@ record ProductData(Entity Entity, Product Product, int ShelfSize, int ShelfCapac
 
 interface IStaticData
 {
-    /// <summary> 지금 내가 판매할 수 있는 상품 목록을 구한다. </summary>
+    /// <summary>
+    /// en: Get the list of products currently available for sale.<br />
+    /// ko: 지금 내가 판매할 수 있는 상품 목록을 구한다.
+    /// </summary>
     Product[] AvailableProducts();
-    /// <summary> 진열대와 상품의 짝을 구한다. </summary>
+    /// <summary>
+    /// en: Get the display and product pairs.<br />
+    /// ko: 진열대와 상품의 짝을 구한다.
+    /// </summary>
     ProductData[] GetEntityProductPair();
-    /// <summary> 상품을 넣을 수 있는 진열대인가?</summary>
+    /// <summary>
+    /// en: Whether the display can accept this product.<br />
+    /// ko: 상품을 넣을 수 있는 진열대인가?
+    /// </summary>
     bool IsProduct(Entity entity);
-    /// <summary> 상품을 진열할 수 있는 진열대를 구한다.</summary>
+    /// <summary>
+    /// en: Find a display that can hold the product.<br />
+    /// ko: 상품을 진열할 수 있는 진열대를 구한다.
+    /// </summary>
     ProductData GetProductData(Entity entity);
 }
 class StaticData : IStaticData
